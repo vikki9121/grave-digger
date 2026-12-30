@@ -2,7 +2,7 @@
 
 A spooky, funny 2D pixel action-platformer for the browser. Dig graves, bury blobs, beat the reaper.
 
-**Play:** https://YOUR-NAME.github.io/grave-digger/ (live once you publish, see below)
+**Play:** https://vikki9121.github.io/grave-digger/
 
 ## Controls
 
@@ -63,13 +63,13 @@ The site paths are relative, so any repository name works.
 A link:
 
 ```html
-<a href="https://YOUR-NAME.github.io/grave-digger/">Play Grave Digger</a>
+<a href="https://vikki9121.github.io/grave-digger/">Play Grave Digger</a>
 ```
 
 Or the game in the page. Click inside it once to give it the keyboard:
 
 ```html
-<iframe src="https://YOUR-NAME.github.io/grave-digger/" title="Grave Digger"
+<iframe src="https://vikki9121.github.io/grave-digger/" title="Grave Digger"
         style="border: 0; width: 100%; max-width: 1280px; aspect-ratio: 16 / 9" allow="fullscreen; gamepad"></iframe>
 ```
 
