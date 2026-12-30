@@ -25,7 +25,8 @@ export default class Preload extends Phaser.Scene {
     await this.loadWebFonts();
     // while developing, ?level=1-2 jumps straight to a level
     const level = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('level') : null;
-    this.scene.start('Game', levels[level] ? { world: level } : {});
+    if (levels[level]) this.scene.start('Game', { world: level });
+    else this.scene.start('Splash');
   }
 
   // Canvas text can't wait for a font by itself, so load them before the first scene.

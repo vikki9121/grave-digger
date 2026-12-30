@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
 import { COMBAT, PHYSICS, PLAYER } from '../config.js';
+import { sfx } from '../systems/Audio.js';
+import { shake } from '../systems/Effects.js';
 import { createAttack, stepAttack } from './attack.js';
 import { createJumpState, stepJump } from './jump.js';
 
@@ -56,7 +58,9 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
       this.knockedBack(input, dtSeconds);
       return;
     }
+    const idle = this.attack.phase === 'ready';
     const phase = stepAttack(this.attack, input.takePress('attack'), dtSeconds * 1000 * this.slow, COMBAT.swingMs);
+    if (idle && phase !== 'ready') sfx('swing');
     this.digging = onGround && phase === 'ready' && input.held('dig');
     this.run(input, onGround, dtSeconds);
     this.jump(input, onGround, dtSeconds);
@@ -72,6 +76,8 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
   }
 
   hurt(fromDirection) {
+    sfx('hurt');
+    shake(this.scene, 0.008);
     this.digging = false;
     this.hurtMs = COMBAT.hurtMs;
     this.attack = createAttack();
@@ -84,6 +90,8 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
 
   // No death frames exist in the video, so the hero tips over and fades.
   fallDown() {
+    sfx('die');
+    shake(this.scene, 0.012, 260);
     this.digging = false;
     this.attack = createAttack();
     this.setTint(0xff5566);
@@ -120,7 +128,10 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
       vy: this.body.velocity.y * this.gravitySign,
     };
     const { jump, cut } = stepJump(this.jumpState, state, dt * 1000, PLAYER);
-    if (jump) this.setVelocityY(-this.gravitySign * PLAYER.jumpVelocity);
+    if (jump) {
+      this.setVelocityY(-this.gravitySign * PLAYER.jumpVelocity);
+      sfx('jump');
+    }
     if (cut) this.setVelocityY(this.body.velocity.y * PLAYER.jumpCut);
   }
 

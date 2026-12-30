@@ -1,5 +1,7 @@
 import { DIG } from '../config.js';
 import { graveAt, graveInPath, overlapsGrave, planDig } from '../entities/graves.js';
+import { sfx } from './Audio.js';
+import { burst, shake } from './Effects.js';
 import { FONT } from './PixelFont.js';
 
 const SOFT_TILE = 4;
@@ -80,10 +82,13 @@ export default class Digging {
     const hole = this.scene.add.rectangle(column * tile, this.surface, width * tile, this.map.tileHeight, 0x120a18).setOrigin(0).setDepth(-0.5);
     this.showScenery(column, width, false);
     this.graves.push({ column, width, hole });
-    this.scene.cameras.main.shake(100, 0.004);
+    burst(this.scene, (column + width / 2) * tile, this.surface, 0x7d5348, 12);
+    shake(this.scene, 0.004, 100);
+    sfx('dig');
   }
 
   close(grave) {
+    sfx('dig');
     for (let c = grave.column; c < grave.column + grave.width; c++) {
       const tile = this.map.putTileAt(SOFT_TILE, c, this.row, true, 'terrain');
       tile.properties = { collides: true, soft: true };

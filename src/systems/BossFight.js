@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import { BOSS, VIEW } from '../config.js';
 import Boss from '../entities/Boss.js';
+import { sfx } from './Audio.js';
+import { burst, hitStop, shake } from './Effects.js';
 import { addKill, POINTS } from './Score.js';
 import { FONT } from './PixelFont.js';
 
@@ -85,7 +87,10 @@ export default class BossFight {
 
   strike() {
     const { boss, scene } = this;
-    scene.cameras.main.shake(120, 0.006);
+    shake(scene, 0.006);
+    hitStop(scene, 90);
+    burst(scene, boss.x, boss.y, 0x8a63d2, 12);
+    sfx('bosshit');
     if (boss.takeHit(scene.player.facing)) this.win();
   }
 
@@ -93,10 +98,12 @@ export default class BossFight {
     if (this.boss.clinkMs > 0) return;
     this.boss.clinkMs = BOSS.safeMs;
     this.say('SHIELDED');
+    sfx('clink');
   }
 
   win() {
     this.state = 'won';
+    sfx('win');
     this.slowHero(false);
     this.boss.die();
     addKill(this.scene.score);

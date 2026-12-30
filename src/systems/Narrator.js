@@ -1,5 +1,6 @@
 import script from '../data/dialogue.json';
 import { DIALOGUE } from '../config.js';
+import { data, toggleSetting } from './save.js';
 import { createDialogue, currentLine, isBlocking, playScene, skipScene, stepDialogue, toggleLanguage } from './Dialogue.js';
 
 const LOW_TIME = 30;
@@ -9,7 +10,7 @@ export default class Narrator {
   constructor(scene) {
     this.scene = scene;
     this.dialogue = createDialogue(DIALOGUE);
-    this.dialogue.lang = scene.registry.get('lang') ?? 'en';
+    this.dialogue.lang = data.settings.lang;
   }
 
   play(name, options) {
@@ -35,7 +36,7 @@ export default class Narrator {
   step(input, dtMs) {
     if (input.takePress('language')) {
       toggleLanguage(this.dialogue);
-      this.scene.registry.set('lang', this.dialogue.lang);
+      toggleSetting('lang');
     }
     if (input.takePress('skip')) skipScene(this.dialogue);
     // only story scenes take the buttons; during play they still jump and swing

@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
 import { CURE } from '../config.js';
+import { sfx } from './Audio.js';
+import { burst } from './Effects.js';
 import { createMeter, cureLevel, stepMeter, takeVial } from '../entities/meter.js';
 
 // The gravity room: switches flip the hero, vials fill CURE, a full meter opens the exit.
@@ -47,6 +49,7 @@ export default class CureRoom {
     if (!hit) return;
     this.cooldownMs = CURE.switchCooldownMs;
     player.setGravity(-player.gravitySign);
+    sfx('lever');
   }
 
   collect() {
@@ -55,6 +58,8 @@ export default class CureRoom {
     for (const vial of this.vials) {
       if (!vial.visible || !Phaser.Geom.Intersects.RectangleToRectangle(hero, vial.getBounds())) continue;
       vial.setVisible(false);
+      burst(this.scene, vial.x, vial.y, 0x4fd6ff, 8);
+      sfx('vial');
       takeVial(this.meter, CURE);
       if (this.cured) this.gate.setFillStyle(0x7dff9a);
     }

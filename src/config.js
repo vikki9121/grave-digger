@@ -88,4 +88,9 @@ export const KEYS = {
   dig: ['C', 'K'],
   skip: ['ENTER'],
   language: ['L'],
+  up: ['UP', 'W'],
+  down: ['DOWN', 'S'],
+  confirm: ['Z', 'SPACE', 'ENTER'],
+  back: ['ESC', 'BACKSPACE'],
+  pause: ['ESC', 'P'],
 };

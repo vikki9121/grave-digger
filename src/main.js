@@ -6,6 +6,12 @@ import UI from './scenes/UI.js';
 import Game from './scenes/Game.js';
 import GameOver from './scenes/GameOver.js';
 import LevelComplete from './scenes/LevelComplete.js';
+import Menu from './scenes/Menu.js';
+import Pause from './scenes/Pause.js';
+import Splash from './scenes/Splash.js';
+import { initAudio } from './systems/Audio.js';
+import { createDomControls } from './systems/DomControls.js';
+import { watchGamepads } from './systems/gamepad.js';
 
 // A whole number of screen (device) pixels per game pixel keeps them all the same
 // size, also with display scaling. Windows smaller than 640x360 shrink to fit.
@@ -27,8 +33,12 @@ const game = new Phaser.Game({
     default: 'arcade',
     arcade: { gravity: { y: PHYSICS.gravity }, fps: PHYSICS.fps, fixedStep: true, debug: true },
   },
-  scene: [Boot, Preload, Game, UI, GameOver, LevelComplete],
+  scene: [Boot, Preload, Splash, Menu, Game, UI, GameOver, LevelComplete, Pause],
 });
+
+createDomControls();
+watchGamepads(game);
+game.events.once('ready', () => initAudio(game));
 
 window.addEventListener('resize', () => game.scale.setZoom(zoomFor(window.innerWidth, window.innerHeight)));
 

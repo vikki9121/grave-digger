@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { KEYS } from '../config.js';
+import * as pad from './virtualPad.js';
 
 // Turns keys into game actions. A press is remembered until the next physics
 // step reads it, so quick taps are never lost.
@@ -9,9 +10,12 @@ export default class Input {
     this.queued = {};
     for (const [action, names] of Object.entries(KEYS)) {
       this.keys[action] = names.map((name) => scene.input.keyboard.addKey(name));
-      for (const key of this.keys[action]) key.on('down', () => { this.queued[action] = true; });
+      // a key still held from the last screen must not count as a new press
+      for (const key of this.keys[action]) key.on('down', (_, event) => { if (!event.repeat) this.queued[action] = true; });
     }
     releaseOnBlur(scene);
+    const stop = pad.onPress((action) => { if (scene.scene.isActive()) this.queued[action] = true; });
+    scene.events.once('shutdown', stop);
   }
 
   // Forgets presses that arrived while nothing could act on them.
@@ -20,7 +24,7 @@ export default class Input {
   }
 
   held(action) {
-    return this.keys[action].some((key) => key.isDown);
+    return pad.isHeld(action) || this.keys[action].some((key) => key.isDown);
   }
 
   takePress(action) {

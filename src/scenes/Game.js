@@ -8,6 +8,9 @@ import Debug from '../systems/Debug.js';
 import Digging from '../systems/Digging.js';
 import { graveAt } from '../entities/graves.js';
 import { createHealth, tickHealth } from '../systems/Health.js';
+import { sfx } from '../systems/Audio.js';
+import { showTouch } from '../systems/DomControls.js';
+import { stepHitStop } from '../systems/Effects.js';
 import AutoScroll from '../systems/AutoScroll.js';
 import BossFight from '../systems/BossFight.js';
 import CureRoom from '../systems/CureRoom.js';
@@ -32,6 +35,7 @@ export default class Game extends Phaser.Scene {
 
   create(data) {
     this.ended = false;
+    this.hitStopMs = 0;
     this.world = data.world ?? '1-1';
     const settings = levels[this.world];
     this.scroll = createParallax(this, settings.theme);
@@ -79,6 +83,32 @@ export default class Game extends Phaser.Scene {
     const { world } = this.physics;
     world.on('worldstep', step);
     this.events.once('shutdown', () => world.off('worldstep', step));
+    this.watchPause();
+  }
+
+  watchPause() {
+    const hidden = () => this.pause();
+    // keys let go while paused never reported it
+    const resumed = () => {
+      this.input.keyboard.resetKeys();
+      this.controls.clear();
+      showTouch(true);
+    };
+    this.game.events.on('hidden', hidden);
+    this.events.on('resume', resumed);
+    this.events.once('shutdown', () => {
+      this.game.events.off('hidden', hidden);
+      this.events.off('resume', resumed);
+      showTouch(false);
+    });
+    showTouch(true);
+  }
+
+  pause() {
+    if (this.ended || !this.scene.isActive()) return;
+    showTouch(false);
+    this.scene.launch('Pause', { world: this.world });
+    this.scene.pause();
   }
 
   // How the level is won: a boss, the cure puzzle, or just reaching the gate.
@@ -98,7 +128,9 @@ export default class Game extends Phaser.Scene {
     this.physics.add.collider(this.player, terrain);
   }
 
-  update() {
+  update(time, delta) {
+    stepHitStop(this, delta);
+    if (this.controls.takePress('pause')) this.pause();
     updateLookAhead(this.cameras.main, this.player.facing);
     this.scroll(this.cameras.main.scrollX);
     this.debug.update(this.player);
@@ -175,6 +207,7 @@ export default class Game extends Phaser.Scene {
     if (!checkpoint || this.checkpointReached || this.player.x < checkpoint.x) return;
     const { x, y } = checkpoint;
     this.checkpointReached = true;
+    sfx('checkpoint');
     this.flag.setFillStyle(0x7dff9a);
     this.player.setCheckpoint(x, y);
     this.narrator.once('checkpoint');
@@ -205,7 +238,7 @@ export default class Game extends Phaser.Scene {
     // too small to read on a shrunken screen, and phones have no keyboard anyway
     if (this.scale.zoom < 1) return;
     this.hint = this.add
-      .bitmapText(VIEW.width / 2, VIEW.height - 20, FONT, 'MOVE: A D  JUMP: Z  SHOVEL: X  DIG: HOLD C  TAMIL: L', 8)
+      .bitmapText(VIEW.width / 2, VIEW.height - 20, FONT, 'MOVE: A D  JUMP: Z  SHOVEL: X  DIG: HOLD C  PAUSE: ESC', 8)
       .setOrigin(0.5, 0)
       .setTint(0xcfc9f0)
       .setScrollFactor(0)

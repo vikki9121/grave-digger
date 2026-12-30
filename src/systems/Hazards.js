@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { HAZARDS, PHYSICS } from '../config.js';
+import { sfx } from './Audio.js';
 
 // Things flying at the hero: green blob spit, and pots thrown from windows.
 export default class Hazards {
@@ -25,6 +26,7 @@ export default class Hazards {
   }
 
   add(texture, x, y, vx, vy, falls) {
+    sfx('spit');
     const shot = this.scene.physics.add.image(x, y, texture);
     shot.body.setAllowGravity(falls);
     shot.setVelocity(vx, vy);

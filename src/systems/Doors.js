@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { sfx } from './Audio.js';
+import { burst, shake } from './Effects.js';
 
 // Shut doors block everyone until the shovel breaks them open.
 export default class Doors {
@@ -19,7 +21,9 @@ export default class Doors {
       if (!door.body.enable || !Phaser.Geom.Intersects.RectangleToRectangle(swing, door.getBounds())) continue;
       door.body.enable = false;
       this.scene.tweens.add({ targets: door, alpha: 0.25, scaleX: 0.2, duration: 200 });
-      this.scene.cameras.main.shake(80, 0.004);
+      burst(this.scene, door.x, door.y, 0x8a5a34, 14);
+      shake(this.scene, 0.004, 90);
+      sfx('door');
     }
   }
 }
