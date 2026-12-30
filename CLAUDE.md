@@ -24,3 +24,7 @@ Maps are Tiled JSON in `public/assets/tilemaps/` with layers `background`, `terr
 - Asset files are listed in `public/assets/assets.json`; code refers to keys, not paths.
 - Ask before deleting files. Commit after each milestone.
 - No commercial music or song lyrics. The hero art comes from the reference video (the owner confirmed permission).
+
+## Testing
+After every milestone, run the `game-tester` subagent (`.claude/agents/game-tester.md`) and fix what it
+confirms before reporting the milestone done.
