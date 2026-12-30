@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { VIEW } from '../config.js';
 import { padNumber } from '../systems/Score.js';
 import { FONT } from '../systems/PixelFont.js';
+import DialogueBox from '../systems/DialogueBox.js';
 
 const BAR = 22;
 
@@ -12,6 +13,7 @@ export default class UI extends Phaser.Scene {
   }
 
   create() {
+    this.dialogueBox = new DialogueBox(this);
     this.add.rectangle(0, 0, VIEW.width, BAR, 0x0b0816, 0.7).setOrigin(0);
     this.add.image(8, 4, 'heart').setOrigin(0);
     this.lives = this.label(28, 0xffffff);
@@ -24,6 +26,7 @@ export default class UI extends Phaser.Scene {
   update() {
     const hud = this.registry.get('hud');
     if (!hud) return;
+    this.dialogueBox.show(this.registry.get('dialogue'));
     this.lives.setText(`X${hud.lives}`);
     this.pips.forEach((pip, i) => pip.setFillStyle(i < hud.hits ? 0xe8364f : 0x3a3050));
     this.kills.setText(`KILLS ${padNumber(hud.kills)}`);

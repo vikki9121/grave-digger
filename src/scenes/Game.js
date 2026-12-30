@@ -11,6 +11,7 @@ import { createHealth, tickHealth } from '../systems/Health.js';
 import Input from '../systems/Input.js';
 import { loadLevel } from '../systems/Level.js';
 import Life from '../systems/Life.js';
+import Narrator from '../systems/Narrator.js';
 import { createParallax } from '../systems/Parallax.js';
 import { FONT } from '../systems/PixelFont.js';
 import { createScore } from '../systems/Score.js';
@@ -36,6 +37,7 @@ export default class Game extends Phaser.Scene {
       onRespawn: () => {
         this.timer = createTimer(this.timer.total);
         this.controls.clear();
+        this.narrator.hush();
       },
       onGameOver: () => this.showGameOver(),
     });
@@ -45,6 +47,10 @@ export default class Game extends Phaser.Scene {
     this.addHint();
     this.publishHud();
     this.scene.launch('UI');
+    this.narrator = new Narrator(this);
+    // a retry goes straight back into the action
+    if (!data.retry) this.narrator.play(`intro-${this.world}`, { blocking: true });
+    this.narrator.publish();
 
     const step = (dt) => this.fixedStep(dt);
     // keep a reference: the physics plugin drops its world before 'shutdown' reaches us
@@ -73,7 +79,13 @@ export default class Game extends Phaser.Scene {
   fixedStep(dt) {
     const ms = dt * 1000;
     if (this.life.over) {
-      if (this.controls.takePress('jump')) this.scene.restart({ world: this.world });
+      if (this.controls.takePress('jump')) this.scene.restart({ world: this.world, retry: true });
+      return;
+    }
+    this.narrator.step(this.controls, ms);
+    if (this.narrator.blocking) {
+      // story scenes freeze the level: no movement, no damage, no clock
+      this.player.setVelocityX(0);
       return;
     }
     for (const enemy of this.enemies) enemy.step();
@@ -95,6 +107,7 @@ export default class Game extends Phaser.Scene {
       onHit: (from) => this.life.hit(from),
     });
     this.reachCheckpoint();
+    this.narrator.watch(this);
     const fell = this.player.y > this.level.height + VIEW.height / 4;
     if (tickTimer(this.timer, dt) || fell) this.life.die();
   }
@@ -117,9 +130,11 @@ export default class Game extends Phaser.Scene {
     this.checkpointReached = true;
     this.flag.setFillStyle(0x7dff9a);
     this.player.setCheckpoint(x, y);
+    this.narrator.once('checkpoint');
   }
 
   showGameOver() {
+    this.registry.set('dialogue', null);
     // blobs stop being steered now, so halt them before they stroll into pits
     for (const enemy of this.enemies) if (enemy.alive) enemy.setVelocityX(0);
     const middle = VIEW.width / 2;
@@ -145,7 +160,7 @@ export default class Game extends Phaser.Scene {
     // too small to read on a shrunken screen, and phones have no keyboard anyway
     if (this.scale.zoom < 1) return;
     this.add
-      .bitmapText(VIEW.width / 2, VIEW.height - 20, FONT, 'MOVE: A D   JUMP: Z   SHOVEL: X   DIG: HOLD C', 8)
+      .bitmapText(VIEW.width / 2, VIEW.height - 20, FONT, 'MOVE: A D  JUMP: Z  SHOVEL: X  DIG: HOLD C  TAMIL: L', 8)
       .setOrigin(0.5, 0)
       .setTint(0xcfc9f0)
       .setScrollFactor(0)

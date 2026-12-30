@@ -19,9 +19,24 @@ export default class Preload extends Phaser.Scene {
     for (const { key, url } of json) this.load.json(key, url);
   }
 
-  create() {
+  async create() {
     registerPixelFont(this);
+    await this.loadWebFonts();
     this.scene.start('Game');
+  }
+
+  // Canvas text can't wait for a font by itself, so load them before the first scene.
+  async loadWebFonts() {
+    const { fonts = [] } = this.cache.json.get('manifest');
+    await Promise.all(
+      fonts.map(async ({ family, url }) => {
+        try {
+          document.fonts.add(await new FontFace(family, `url(${url})`).load());
+        } catch {
+          console.warn(`Font ${family} did not load; using the system font`);
+        }
+      }),
+    );
   }
 
   drawProgressBar() {

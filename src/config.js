@@ -36,6 +36,11 @@ export const DIG = {
   knockRange: 96, // a shovel hit sends a blob into a grave this close behind it
 };
 
+export const DIALOGUE = {
+  msPerLetter: 35,
+  holdMs: 1800, // how long a finished taunt stays on screen
+};
+
 export const CAMERA = {
   lerp: 0.12, // share of the remaining distance covered each frame
   lookAhead: 60, // px shown ahead of the facing direction
@@ -48,4 +53,6 @@ export const KEYS = {
   jump: ['Z', 'SPACE', 'UP', 'W'],
   attack: ['X', 'J'],
   dig: ['C', 'K'],
+  skip: ['ENTER'],
+  language: ['L'],
 };
