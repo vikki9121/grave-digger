@@ -37,10 +37,10 @@ export const DIG = {
 };
 
 export const BOSS = {
-  hp: 5,
+  hp: 3,
   speed: 45, // px/s while open to attack
   fastSpeed: 85, // px/s while time is slowed
-  cycleMs: { cooldown: 3500, warning: 900, active: 3000 },
+  cycleMs: { cooldown: 5000, warning: 900, active: 2500 }, // long openings, short slowdowns
   heroSlow: 0.55, // share of normal speed the hero keeps while time is slowed
   safeMs: 700, // no further hits or contact damage right after a hit
   knockback: 220,
