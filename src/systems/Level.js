@@ -1,0 +1,23 @@
+// Loads a Tiled map: tile layers, terrain collision and named points.
+const DEPTH = { background: -2, terrain: 0, props: -1, foreground: 10 };
+
+export function loadLevel(scene, key) {
+  const map = scene.make.tilemap({ key });
+  const tiles = map.addTilesetImage('tiles', 'tiles');
+  const layers = {};
+  for (const [name, depth] of Object.entries(DEPTH)) {
+    layers[name] = map.createLayer(name, tiles).setDepth(depth);
+  }
+  setCollision(layers.terrain);
+  const points = Object.fromEntries(map.getObjectLayer('objects').objects.map((o) => [o.name, { x: o.x, y: o.y }]));
+  return { map, terrain: layers.terrain, points, width: map.widthInPixels, height: map.heightInPixels };
+}
+
+function setCollision(terrain) {
+  terrain.setCollisionByProperty({ collides: true });
+  terrain.forEachTile((tile) => {
+    // ledges only catch from above, so the hero can walk under and jump through
+    if (tile.properties.oneWay) tile.setCollision(false, false, true, false);
+  });
+  terrain.calculateFacesWithin();
+}

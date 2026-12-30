@@ -1,7 +1,8 @@
 import { CAMERA, VIEW } from '../config.js';
 
-export function followPlayer(camera, player, levelWidth) {
-  camera.setBounds(0, 0, levelWidth, VIEW.height);
+// Maps are a little taller than the screen; the bounds keep the floor in view.
+export function followPlayer(camera, player, { width, height }) {
+  camera.setBounds(0, height - VIEW.height, width, VIEW.height);
   camera.startFollow(player, true, CAMERA.lerp, CAMERA.lerp);
 }
 

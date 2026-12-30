@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { VIEW } from '../config.js';
+import { registerPixelFont } from '../systems/PixelFont.js';
 
 export default class Preload extends Phaser.Scene {
   constructor() {
@@ -8,12 +9,15 @@ export default class Preload extends Phaser.Scene {
 
   preload() {
     this.drawProgressBar();
-    for (const { key, image, data } of this.cache.json.get('manifest').atlases) {
-      this.load.atlas(key, image, data);
-    }
+    const { atlases, images, tilemaps, json } = this.cache.json.get('manifest');
+    for (const { key, image, data } of atlases) this.load.atlas(key, image, data);
+    for (const { key, url } of images) this.load.image(key, url);
+    for (const { key, url } of tilemaps) this.load.tilemapTiledJSON(key, url);
+    for (const { key, url } of json) this.load.json(key, url);
   }
 
   create() {
+    registerPixelFont(this);
     this.scene.start('Game');
   }
 

@@ -6,6 +6,7 @@ export const PHYSICS = {
 };
 
 export const PLAYER = {
+  lives: 3,
   runSpeed: 180, // px/s
   accel: 1400, // px/s^2, high so turning feels immediate
   airAccel: 900, // less control in the air than on the ground

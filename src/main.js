@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { PHYSICS, VIEW } from './config.js';
 import Boot from './scenes/Boot.js';
 import Preload from './scenes/Preload.js';
+import UI from './scenes/UI.js';
 import Game from './scenes/Game.js';
 
 // Whole-number zoom keeps every pixel the same size. Windows smaller than
@@ -23,7 +24,7 @@ const game = new Phaser.Game({
     default: 'arcade',
     arcade: { gravity: { y: PHYSICS.gravity }, fps: PHYSICS.fps, fixedStep: true, debug: true },
   },
-  scene: [Boot, Preload, Game],
+  scene: [Boot, Preload, Game, UI],
 });
 
 window.addEventListener('resize', () => game.scale.setZoom(zoomFor(window.innerWidth, window.innerHeight)));

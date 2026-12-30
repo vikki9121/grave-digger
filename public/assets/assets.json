@@ -1,5 +1,19 @@
 {
   "atlases": [
     { "key": "hero", "image": "assets/atlases/hero.png", "data": "assets/atlases/hero.json" }
+  ],
+  "images": [
+    { "key": "tiles", "url": "assets/images/tiles.png" },
+    { "key": "sky", "url": "assets/images/sky.png" },
+    { "key": "trees", "url": "assets/images/trees.png" },
+    { "key": "graves", "url": "assets/images/graves.png" },
+    { "key": "heart", "url": "assets/images/heart.png" },
+    { "key": "font", "url": "assets/images/font.png" }
+  ],
+  "tilemaps": [
+    { "key": "level-1-1", "url": "assets/tilemaps/level-1-1.json" }
+  ],
+  "json": [
+    { "key": "font-layout", "url": "assets/images/font.json" }
   ]
 }

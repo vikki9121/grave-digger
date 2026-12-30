@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "art": "node tools/build-hero.js"
+    "art": "node tools/build-hero.js",
+    "placeholders": "node tools/build-placeholders.js"
   },
   "dependencies": {
     "phaser": "^3.90.0"

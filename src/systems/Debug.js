@@ -1,9 +1,20 @@
+import Phaser from 'phaser';
+
+// see-through, so the art stays visible under the collision shapes
+const TILE_STYLE = {
+  tileColor: null,
+  collidingTileColor: new Phaser.Display.Color(255, 150, 60, 50),
+  faceColor: new Phaser.Display.Color(80, 255, 140, 255),
+};
+
 // FPS and hitbox overlay, toggled with the backtick key.
 export default class Debug {
-  constructor(scene) {
+  constructor(scene, terrain) {
     this.scene = scene;
+    this.terrain = terrain;
+    this.tiles = scene.add.graphics().setDepth(900);
     this.text = scene.add
-      .text(4, 4, '', { fontFamily: 'monospace', fontSize: '10px', color: '#7dff9a' })
+      .text(4, 26, '', { fontFamily: 'monospace', fontSize: '10px', color: '#7dff9a' })
       .setScrollFactor(0)
       .setDepth(1000);
     this.visible = false;
@@ -21,6 +32,8 @@ export default class Debug {
     world.debugGraphic.setVisible(this.visible);
     if (!this.visible) world.debugGraphic.clear();
     this.text.setVisible(this.visible);
+    this.tiles.clear();
+    if (this.visible) this.terrain.renderDebug(this.tiles, TILE_STYLE);
   }
 
   update(player) {

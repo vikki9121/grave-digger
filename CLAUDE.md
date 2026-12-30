@@ -13,6 +13,10 @@ Do not change the stack or add a dependency without asking.
 - `npm test` – unit tests
 - `npm run build` – output to `dist/`
 - `npm run art` – rebuild the hero atlas from `art/hero/`
+- `npm run placeholders` – redraw stand-in art (overwrites `public/assets/images/`)
+
+Maps are Tiled JSON in `public/assets/tilemaps/` with layers `background`, `terrain`, `props`,
+`foreground`, `objects`. Tiles use the properties `collides`, `oneWay` and `soft`.
 
 ## Conventions
 - Game-feel numbers live in `src/config.js`, with a comment when not obvious.
