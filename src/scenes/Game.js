@@ -3,9 +3,12 @@ import { PLAYER, VIEW } from '../config.js';
 import levels from '../data/levels.json';
 import Player from '../entities/Player.js';
 import { followPlayer, updateLookAhead } from '../systems/Camera.js';
+import { resolveCombat, spawnEnemies } from '../systems/Combat.js';
 import Debug from '../systems/Debug.js';
+import { createHealth, tickHealth } from '../systems/Health.js';
 import Input from '../systems/Input.js';
 import { loadLevel } from '../systems/Level.js';
+import Life from '../systems/Life.js';
 import { createParallax } from '../systems/Parallax.js';
 import { FONT } from '../systems/PixelFont.js';
 import { createScore } from '../systems/Score.js';
@@ -23,8 +26,17 @@ export default class Game extends Phaser.Scene {
     this.level = loadLevel(this, settings.map);
     this.timer = createTimer(settings.time);
     this.score = createScore();
-    this.lives = PLAYER.lives;
+    this.health = createHealth(PLAYER);
     this.createPlayer();
+    this.enemies = spawnEnemies(this, this.level);
+    this.life = new Life(this.player, this.health, {
+      onRespawn: () => {
+        this.timer = createTimer(this.timer.total);
+        this.controls.clear();
+      },
+      onGameOver: () => this.showGameOver(),
+    });
+    this.createCheckpoint();
     followPlayer(this.cameras.main, this.player, this.level);
     this.debug = new Debug(this, this.level.terrain);
     this.addHint();
@@ -32,8 +44,10 @@ export default class Game extends Phaser.Scene {
     this.scene.launch('UI');
 
     const step = (dt) => this.fixedStep(dt);
-    this.physics.world.on('worldstep', step);
-    this.events.once('shutdown', () => this.physics.world.off('worldstep', step));
+    // keep a reference: the physics plugin drops its world before 'shutdown' reaches us
+    const { world } = this.physics;
+    world.on('worldstep', step);
+    this.events.once('shutdown', () => world.off('worldstep', step));
   }
 
   createPlayer() {
@@ -54,20 +68,61 @@ export default class Game extends Phaser.Scene {
   }
 
   fixedStep(dt) {
+    const ms = dt * 1000;
+    if (this.life.over) {
+      if (this.controls.takePress('jump')) this.scene.restart({ world: this.world });
+      return;
+    }
+    for (const enemy of this.enemies) enemy.step();
+    if (this.life.dead) {
+      this.life.step(ms);
+      return;
+    }
+    tickHealth(this.health, ms);
     this.player.step(this.controls, dt);
-    // Lives and death arrive with combat in the next milestone.
-    if (tickTimer(this.timer, dt)) this.restartRun();
-    if (this.player.y > this.level.height + VIEW.height / 4) this.player.respawn();
+    this.blink();
+    resolveCombat(this.player, this.enemies, this.score, (from) => this.life.hit(from));
+    this.reachCheckpoint();
+    const fell = this.player.y > this.level.height + VIEW.height / 4;
+    if (tickTimer(this.timer, dt) || fell) this.life.die();
   }
 
-  restartRun() {
-    this.timer = createTimer(this.timer.total);
-    this.player.respawn();
+  // Flickers while the hero cannot be hurt.
+  blink() {
+    if (!this.life.dead) this.player.setAlpha(this.health.safeMs % 160 > 80 ? 0.4 : 1);
+  }
+
+  createCheckpoint() {
+    const { x, y } = this.level.points.checkpoint;
+    this.add.rectangle(x, y, 4, 40, 0x6b6880).setOrigin(0.5, 1);
+    this.flag = this.add.rectangle(x + 2, y - 40, 16, 12, 0x6b6880).setOrigin(0, 0);
+    this.checkpointReached = false;
+  }
+
+  reachCheckpoint() {
+    const { x, y } = this.level.points.checkpoint;
+    if (this.checkpointReached || this.player.x < x) return;
+    this.checkpointReached = true;
+    this.flag.setFillStyle(0x7dff9a);
+    this.player.setCheckpoint(x, y);
+  }
+
+  showGameOver() {
+    // blobs stop being steered now, so halt them before they stroll into pits
+    for (const enemy of this.enemies) if (enemy.alive) enemy.setVelocityX(0);
+    const middle = VIEW.width / 2;
+    this.add.rectangle(0, 0, VIEW.width, VIEW.height, 0x0b0816, 0.75).setOrigin(0).setScrollFactor(0).setDepth(30);
+    for (const [text, y, size] of [['GAME OVER', 150, 32], ['PRESS JUMP TO RETRY', 200, 16]]) {
+      this.add.bitmapText(middle, y, FONT, text, size).setOrigin(0.5).setScrollFactor(0).setDepth(31);
+    }
+    // a jump pressed during the death pause must not skip this screen
+    this.controls.takePress('jump');
   }
 
   publishHud() {
     this.registry.set('hud', {
-      lives: this.lives,
+      lives: this.health.lives,
+      hits: this.health.hits,
       kills: this.score.kills,
       world: this.world,
       time: displayTime(this.timer),
@@ -78,7 +133,7 @@ export default class Game extends Phaser.Scene {
     // too small to read on a shrunken screen, and phones have no keyboard anyway
     if (this.scale.zoom < 1) return;
     this.add
-      .bitmapText(VIEW.width / 2, VIEW.height - 20, FONT, 'MOVE: A D / ARROWS   JUMP: Z / SPACE', 8)
+      .bitmapText(VIEW.width / 2, VIEW.height - 20, FONT, 'MOVE: A D / ARROWS   JUMP: Z / SPACE   SHOVEL: X', 8)
       .setOrigin(0.5, 0)
       .setTint(0xcfc9f0)
       .setScrollFactor(0)

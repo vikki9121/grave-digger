@@ -1,0 +1,3 @@
+{
+  "yellow": { "behaviour": "walk", "speed": 50, "texture": "blob-yellow" }
+}

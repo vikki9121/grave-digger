@@ -149,6 +149,31 @@ function buildGraves() {
   save('graves', img);
 }
 
+// Two 32x28 frames: normal and squashed.
+function buildBlob(name, body, shade, shine) {
+  const img = image(64, 28);
+  const p = painter(img);
+  [0, 1].forEach((frame) => {
+    const cx = frame * 32 + 16;
+    const rx = 13 + frame;
+    const ry = 13 - frame * 2;
+    const cy = 27 - ry;
+    for (let y = -ry; y <= ry; y++) {
+      for (let x = -rx; x <= rx; x++) {
+        const d = (x / rx) ** 2 + (y / ry) ** 2;
+        if (d <= 1) p.set(cx + x, cy + y, d > 0.78 ? '#1b1024' : y > ry / 3 ? shade : body);
+      }
+    }
+    p.rect(cx - 7, cy - ry + 3, 4, 2, shine);
+    for (const eye of [-7, 2]) {
+      p.rect(cx + eye, cy - 3, 4, 5, '#ffffff');
+      p.rect(cx + eye, cy - 2, 2, 3, '#1b1024');
+    }
+    p.rect(cx - 5, cy + 5, 9, 2, '#1b1024');
+  });
+  save(`blob-${name}`, img);
+}
+
 function buildHeart() {
   const rows = ['.##.##.', '#o####.', '#######', '#######', '.#####.', '..###..', '...#...'];
   const img = image(14, 14);
@@ -192,5 +217,6 @@ buildSky();
 buildTrees();
 buildGraves();
 buildHeart();
+buildBlob('yellow', '#f4c93c', '#c98f22', '#fff1a8');
 buildFont();
 console.log(`Placeholder art written to ${OUT}`);

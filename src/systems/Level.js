@@ -9,8 +9,10 @@ export function loadLevel(scene, key) {
     layers[name] = map.createLayer(name, tiles).setDepth(depth);
   }
   setCollision(layers.terrain);
-  const points = Object.fromEntries(map.getObjectLayer('objects').objects.map((o) => [o.name, { x: o.x, y: o.y }]));
-  return { map, terrain: layers.terrain, points, width: map.widthInPixels, height: map.heightInPixels };
+  const { objects } = map.getObjectLayer('objects');
+  const enemies = objects.filter((o) => o.type === 'enemy').map((o) => ({ kind: o.name, x: o.x, y: o.y }));
+  const points = Object.fromEntries(objects.filter((o) => o.type !== 'enemy').map((o) => [o.name, { x: o.x, y: o.y }]));
+  return { map, terrain: layers.terrain, points, enemies, width: map.widthInPixels, height: map.heightInPixels };
 }
 
 function setCollision(terrain) {

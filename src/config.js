@@ -7,6 +7,7 @@ export const PHYSICS = {
 
 export const PLAYER = {
   lives: 3,
+  hits: 3, // hits per life
   runSpeed: 180, // px/s
   accel: 1400, // px/s^2, high so turning feels immediate
   airAccel: 900, // less control in the air than on the ground
@@ -19,6 +20,15 @@ export const PLAYER = {
   feetY: 118, // where the feet sit inside a 128x120 sprite frame
 };
 
+export const COMBAT = {
+  swingMs: { windup: 110, strike: 110, recover: 130 }, // only the strike does damage
+  reach: 48, // px the shovel reaches in front of the hero's centre
+  safeMs: 1200, // no damage for this long after a hit or respawn
+  hurtMs: 250, // controls are lost for this long while knocked back
+  knockback: { x: 180, y: 220 },
+  deathMs: 1100, // fall-over pause before respawning
+};
+
 export const CAMERA = {
   lerp: 0.12, // share of the remaining distance covered each frame
   lookAhead: 60, // px shown ahead of the facing direction
@@ -29,4 +39,5 @@ export const KEYS = {
   left: ['LEFT', 'A'],
   right: ['RIGHT', 'D'],
   jump: ['Z', 'SPACE', 'UP', 'W'],
+  attack: ['X', 'J'],
 };

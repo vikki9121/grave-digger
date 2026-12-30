@@ -2,6 +2,9 @@
   "atlases": [
     { "key": "hero", "image": "assets/atlases/hero.png", "data": "assets/atlases/hero.json" }
   ],
+  "spritesheets": [
+    { "key": "blob-yellow", "url": "assets/images/blob-yellow.png", "width": 32, "height": 28 }
+  ],
   "images": [
     { "key": "tiles", "url": "assets/images/tiles.png" },
     { "key": "sky", "url": "assets/images/sky.png" },
