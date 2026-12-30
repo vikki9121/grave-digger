@@ -16,6 +16,9 @@
   "tilemaps": [
     { "key": "level-1-1", "url": "assets/tilemaps/level-1-1.json" }
   ],
+  "fonts": [
+    { "family": "Noto Sans Tamil", "url": "assets/fonts/NotoSansTamil.ttf" }
+  ],
   "json": [
     { "key": "font-layout", "url": "assets/images/font.json" }
   ]
