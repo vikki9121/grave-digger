@@ -109,6 +109,30 @@
         "en": "Some steps only I can show you. Stay close.",
         "ta": "சில படிகள் என்னால மட்டும் தான் காட்ட முடியும். கூடவே வா."
       }
+    ],
+    "intro-2-1": [
+      {
+        "speaker": "digger",
+        "en": "Someone's house. The doors stick... my shovel doesn't care.",
+        "ta": "யாரோட வீடோ. கதவு திறக்கல... என் மண்வெட்டிக்கு அதெல்லாம் கவலை இல்ல."
+      },
+      {
+        "speaker": "ghost",
+        "en": "Mind the cellar. I will light the way.",
+        "ta": "பாதாளத்துல கவனம். நான் வழி காட்டுறேன்."
+      }
+    ],
+    "intro-3-1": [
+      {
+        "speaker": "ghost",
+        "en": "This room is sick. Hit a lever and the floor becomes the ceiling.",
+        "ta": "இந்த அறைக்கு நோய் புடிச்சிருக்கு. நெம்புகோலை அடிச்சா தரை கூரையாகும்."
+      },
+      {
+        "speaker": "ghost",
+        "en": "Gather every cure vial before the disease fills up.",
+        "ta": "நோய் முத்துறதுக்கு முன்னாடி எல்லா மருந்தையும் எடு."
+      }
     ]
   }
 }

@@ -5,6 +5,8 @@ const THEMES = {
   graveyard: [['sky', 0, 0], ['trees', 116, 0.15], ['graves', 188, 0.4]],
   street: [['sky-dusk', 0, 0], ['houses-far', 90, 0.15], ['houses', 76, 0.4]],
   spiral: [],
+  house: [['wall-house', 0, 0.3]],
+  lab: [['wall-lab', 0, 0.3]],
 };
 
 export function createParallax(scene, theme) {

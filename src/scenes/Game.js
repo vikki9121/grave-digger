@@ -10,6 +10,8 @@ import { graveAt } from '../entities/graves.js';
 import { createHealth, tickHealth } from '../systems/Health.js';
 import AutoScroll from '../systems/AutoScroll.js';
 import BossFight from '../systems/BossFight.js';
+import CureRoom from '../systems/CureRoom.js';
+import Doors from '../systems/Doors.js';
 import ExitGate from '../systems/ExitGate.js';
 import Ghost from '../systems/Ghost.js';
 import Hazards from '../systems/Hazards.js';
@@ -55,13 +57,16 @@ export default class Game extends Phaser.Scene {
     });
     this.createCheckpoint();
     this.wave = new Wave(this, this.level);
-    this.goal = this.level.points.arena ? new BossFight(this, this.level) : new ExitGate(this, this.level);
+    this.goal = this.createGoal();
+    this.doors = new Doors(this, this.level);
     this.hazards = new Hazards(this, this.level);
     this.ghost = this.level.hidden ? new Ghost(this, this.level) : null;
     this.autoScroll = settings.autoScroll ? new AutoScroll(this, settings.autoScroll, this.level.width) : null;
     this.registry.set('boss', null);
+    this.registry.set('meters', null);
     this.debug = new Debug(this, this.level.terrain);
     this.addHint();
+    if (this.goal.meters) this.hint?.setVisible(false); // the meters take its place
     this.publishHud();
     this.scene.launch('UI');
     this.narrator = new Narrator(this);
@@ -74,6 +79,13 @@ export default class Game extends Phaser.Scene {
     const { world } = this.physics;
     world.on('worldstep', step);
     this.events.once('shutdown', () => world.off('worldstep', step));
+  }
+
+  // How the level is won: a boss, the cure puzzle, or just reaching the gate.
+  createGoal() {
+    if (this.level.points.arena) return new BossFight(this, this.level);
+    if (this.level.vials.length) return new CureRoom(this, this.level);
+    return new ExitGate(this, this.level);
   }
 
   createPlayer() {
@@ -92,6 +104,7 @@ export default class Game extends Phaser.Scene {
     this.debug.update(this.player);
     this.publishHud();
     this.registry.set('boss', this.goal.status());
+    this.registry.set('meters', this.goal.meters?.() ?? null);
   }
 
   fixedStep(dt) {
@@ -123,6 +136,7 @@ export default class Game extends Phaser.Scene {
       digging: this.digging,
       onHit: (from) => this.life.hit(from),
     });
+    this.doors.step(this.player);
     this.goal.step(ms);
     this.wave.step(ms, this.player);
     this.hazards.step(ms, this.player, (from) => this.life.hit(from));
@@ -149,15 +163,17 @@ export default class Game extends Phaser.Scene {
   }
 
   createCheckpoint() {
+    this.checkpointReached = false;
+    if (!this.level.points.checkpoint) return; // one-room levels have none
     const { x, y } = this.level.points.checkpoint;
     this.add.rectangle(x, y, 4, 40, 0x6b6880).setOrigin(0.5, 1);
     this.flag = this.add.rectangle(x + 2, y - 40, 16, 12, 0x6b6880).setOrigin(0, 0);
-    this.checkpointReached = false;
   }
 
   reachCheckpoint() {
-    const { x, y } = this.level.points.checkpoint;
-    if (this.checkpointReached || this.player.x < x) return;
+    const { checkpoint } = this.level.points;
+    if (!checkpoint || this.checkpointReached || this.player.x < checkpoint.x) return;
+    const { x, y } = checkpoint;
     this.checkpointReached = true;
     this.flag.setFillStyle(0x7dff9a);
     this.player.setCheckpoint(x, y);

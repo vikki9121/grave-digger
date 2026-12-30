@@ -13,7 +13,7 @@ export default class Ghost {
   }
 
   step(dt, player) {
-    const target = player.x + GHOST.leadPx;
+    const target = player.x + player.facing * GHOST.leadPx;
     this.sprite.x += (target - this.sprite.x) * Math.min(1, GHOST.follow * dt);
     this.sprite.y = this.homeY + Math.sin(this.scene.time.now / 400) * 8;
     this.reveal();

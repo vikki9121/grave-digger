@@ -82,6 +82,18 @@ function buildTiles() {
   }
   p.rect(x, 14, T, 2, '#1c1830');
   p.rect(x, 27, T, 2, '#1c1830');
+  const plank = at(10); // 11 floorboards
+  p.rect(plank.x, plank.y, T, T, '#6b4430');
+  for (let py = 0; py < T; py += 8) p.rect(plank.x, plank.y + py, T, 1, '#3f2619');
+  p.rect(plank.x, plank.y, T, 3, '#a9744a');
+  p.rect(plank.x + 15, plank.y + 8, 1, 8, '#3f2619');
+  const brick = at(11); // 12 brick wall
+  p.rect(brick.x, brick.y, T, T, '#8a4436');
+  for (let by = 0; by < T; by += 8) {
+    p.rect(brick.x, brick.y + by, T, 1, '#3d2028');
+    for (let bx = (by % 16) / 2; bx < T; bx += 16) p.rect(brick.x + bx, brick.y + by, 1, 8, '#3d2028');
+  }
+
   const row = at(8); // 9 grass tuft, 10 fog
   for (let i = 2; i < T; i += 3) p.line(row.x + i, row.y + 31, row.x + i + (rnd() * 6 - 3), row.y + 20 + rnd() * 8, 1, '#4fbf8a');
   const fog = at(9);
@@ -301,6 +313,61 @@ function buildSpiral() {
   save('spiral', img);
 }
 
+function buildRooms() {
+  const house = image(640, 360);
+  let p = painter(house);
+  p.rect(0, 0, 640, 360, '#4a2c33');
+  for (let x = 0; x < 640; x += 32) p.rect(x, 0, 12, 360, '#53323a');
+  p.rect(0, 250, 640, 110, '#3a222a');
+  p.rect(0, 250, 640, 4, '#7a4d45');
+  for (const x of [70, 390]) {
+    p.rect(x, 90, 90, 80, '#2a1822');
+    p.rect(x + 4, 94, 82, 72, '#1d2a52');
+    p.rect(x + 43, 94, 4, 72, '#2a1822');
+    p.rect(x + 4, 128, 82, 4, '#2a1822');
+  }
+  p.disc(250, 120, 26, '#c9a54a');
+  p.disc(250, 120, 22, '#efe3c2');
+  p.rect(249, 104, 2, 17, '#2a1822');
+  p.rect(249, 119, 13, 2, '#2a1822');
+  for (let x = 520; x < 620; x += 34) p.disc(x, 190, 13, '#6f6a80');
+  p.rect(505, 160, 125, 5, '#7a4d45');
+  save('wall-house', house);
+
+  const lab = image(640, 360);
+  p = painter(lab);
+  p.rect(0, 0, 640, 360, '#10261f');
+  for (let x = 0; x < 640; x += 40) p.rect(x, 0, 2, 360, '#1b3d31');
+  for (let y = 0; y < 360; y += 40) p.rect(0, y, 640, 2, '#1b3d31');
+  const rnd = random(23);
+  for (let i = 0; i < 26; i++) p.disc(Math.floor(rnd() * 600) + 20, Math.floor(rnd() * 320) + 20, 4 + rnd() * 8, '#4fbf5a', 60);
+  save('wall-lab', lab);
+
+  const door = image(24, 96);
+  p = painter(door);
+  p.rect(0, 0, 24, 96, '#2a1822');
+  p.rect(2, 2, 20, 94, '#8a5a34');
+  for (const y of [10, 54]) p.rect(5, y, 14, 34, '#6b4430');
+  p.disc(18, 50, 2, '#f6d76a');
+  save('door', door);
+
+  const vial = image(14, 22);
+  p = painter(vial);
+  p.rect(4, 0, 6, 4, '#8a5a34');
+  p.rect(5, 4, 4, 5, '#e8fbff');
+  p.disc(7, 14, 7, '#e8fbff');
+  p.disc(7, 15, 5, '#4fd6ff');
+  save('vial', vial);
+
+  const lever = image(28, 26);
+  p = painter(lever);
+  p.line(14, 20, 22, 4, 4, '#a29ebb');
+  p.disc(22, 5, 4, '#f0574f');
+  p.rect(2, 18, 24, 8, '#77738f');
+  p.rect(2, 18, 24, 2, '#c9c5dd');
+  save('lever', lever);
+}
+
 function buildHeart() {
   const rows = ['.##.##.', '#o####.', '#######', '#######', '.#####.', '..###..', '...#...'];
   const img = image(14, 14);
@@ -349,6 +416,7 @@ buildRider();
 buildSmallThings();
 buildDusk();
 buildSpiral();
+buildRooms();
 buildBlob('blue', '#4aa8ff', '#2a6fc4', '#bfe2ff');
 buildBlob('red', '#f0574f', '#b02a36', '#ffc0b8');
 buildBlob('green', '#6fd44f', '#3b9434', '#d6ffb0');

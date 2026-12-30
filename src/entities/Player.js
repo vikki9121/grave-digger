@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { COMBAT, PLAYER } from '../config.js';
+import { COMBAT, PHYSICS, PLAYER } from '../config.js';
 import { createAttack, stepAttack } from './attack.js';
 import { createJumpState, stepJump } from './jump.js';
 
@@ -9,9 +9,8 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     scene.add.existing(this);
     scene.physics.add.existing(this);
 
-    const { width, height } = PLAYER.body;
-    this.body.setSize(width, height);
-    this.body.setOffset((this.width - width) / 2, PLAYER.feetY - height);
+    this.body.setSize(PLAYER.body.width, PLAYER.body.height);
+    this.setGravity(1);
     this.body.setMaxVelocityY(PLAYER.maxFall);
     this.spawn = { x, y: groundY - (PLAYER.feetY - this.height / 2) };
     this.jumpState = createJumpState();
@@ -23,6 +22,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
   respawn() {
     this.scene.tweens.killTweensOf(this);
     this.setAngle(0).setAlpha(1).clearTint();
+    this.setGravity(1);
     this.body.reset(this.spawn.x, this.spawn.y);
     this.jumpState = createJumpState();
     this.attack = createAttack();
@@ -31,13 +31,27 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     this.slow = 1;
   }
 
+  // 1 is normal, -1 walks on the ceiling. The art and body mirror together.
+  setGravity(sign) {
+    const { width, height } = PLAYER.body;
+    this.gravitySign = sign;
+    this.setFlipY(sign < 0);
+    this.body.setGravityY(sign > 0 ? 0 : -2 * PHYSICS.gravity);
+    this.body.setOffset((this.width - width) / 2, sign > 0 ? PLAYER.feetY - height : this.height - PLAYER.feetY);
+    this.jumpState = createJumpState();
+  }
+
+  get grounded() {
+    return this.gravitySign > 0 ? this.body.blocked.down : this.body.blocked.up;
+  }
+
   setCheckpoint(x, groundY) {
     this.spawn = { x, y: groundY - (PLAYER.feetY - this.height / 2) };
   }
 
   // Runs once per physics step.
   step(input, dtSeconds) {
-    const onGround = this.body.blocked.down;
+    const onGround = this.grounded;
     if (this.hurtMs > 0) {
       this.knockedBack(input, dtSeconds);
       return;
@@ -65,7 +79,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     this.jumpState = createJumpState();
     this.play('hero-air', true);
     this.setTintFill(0xff5566);
-    this.setVelocity(fromDirection * COMBAT.knockback.x, -COMBAT.knockback.y);
+    this.setVelocity(fromDirection * COMBAT.knockback.x, -this.gravitySign * COMBAT.knockback.y);
   }
 
   // No death frames exist in the video, so the hero tips over and fades.
@@ -103,10 +117,10 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
       onGround,
       pressed: input.takePress('jump'),
       held: input.held('jump'),
-      vy: this.body.velocity.y,
+      vy: this.body.velocity.y * this.gravitySign,
     };
     const { jump, cut } = stepJump(this.jumpState, state, dt * 1000, PLAYER);
-    if (jump) this.setVelocityY(-PLAYER.jumpVelocity);
+    if (jump) this.setVelocityY(-this.gravitySign * PLAYER.jumpVelocity);
     if (cut) this.setVelocityY(this.body.velocity.y * PLAYER.jumpCut);
   }
 

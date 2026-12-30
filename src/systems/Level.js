@@ -14,9 +14,11 @@ export function loadLevel(scene, key) {
   const hidden = map.getLayerIndexByName(HIDDEN_LAYER) === null ? null : map.createLayer(HIDDEN_LAYER, tiles).setDepth(0);
   const { objects } = map.getObjectLayer('objects');
   const enemies = objects.filter((o) => o.type === 'enemy').map((o) => ({ kind: o.name, x: o.x, y: o.y }));
-  const throwers = objects.filter((o) => o.type === 'thrower').map((o) => ({ x: o.x, y: o.y }));
-  const points = Object.fromEntries(objects.filter((o) => !['enemy', 'thrower'].includes(o.type)).map((o) => [o.name, { x: o.x, y: o.y }]));
-  return { map, terrain: layers.terrain, points, enemies, throwers, hidden, width: map.widthInPixels, height: map.heightInPixels };
+  const places = (type) => objects.filter((o) => o.type === type).map((o) => ({ x: o.x, y: o.y }));
+  // objects a level can have many of; every other object is a named point
+  const many = ['enemy', 'thrower', 'door', 'vial', 'switch'];
+  const points = Object.fromEntries(objects.filter((o) => !many.includes(o.type)).map((o) => [o.name, { x: o.x, y: o.y }]));
+  return { map, terrain: layers.terrain, points, enemies, throwers: places('thrower'), doors: places('door'), vials: places('vial'), switches: places('switch'), hidden, width: map.widthInPixels, height: map.heightInPixels };
 }
 
 function setCollision(terrain) {

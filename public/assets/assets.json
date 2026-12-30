@@ -100,6 +100,26 @@
     {
       "key": "spiral",
       "url": "assets/images/spiral.png"
+    },
+    {
+      "key": "wall-house",
+      "url": "assets/images/wall-house.png"
+    },
+    {
+      "key": "wall-lab",
+      "url": "assets/images/wall-lab.png"
+    },
+    {
+      "key": "door",
+      "url": "assets/images/door.png"
+    },
+    {
+      "key": "vial",
+      "url": "assets/images/vial.png"
+    },
+    {
+      "key": "lever",
+      "url": "assets/images/lever.png"
     }
   ],
   "tilemaps": [
@@ -114,6 +134,14 @@
     {
       "key": "level-1-3",
       "url": "assets/tilemaps/level-1-3.json"
+    },
+    {
+      "key": "level-2-1",
+      "url": "assets/tilemaps/level-2-1.json"
+    },
+    {
+      "key": "level-3-1",
+      "url": "assets/tilemaps/level-3-1.json"
     }
   ],
   "fonts": [

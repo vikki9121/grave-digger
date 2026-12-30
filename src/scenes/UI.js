@@ -15,6 +15,7 @@ export default class UI extends Phaser.Scene {
   create() {
     this.dialogueBox = new DialogueBox(this);
     this.bossBar = this.createBossBar();
+    this.meters = [this.createMeter('DISEASE', 0x7dff6a, 34), this.createMeter('CURE', 0x8fe3ff, 18)];
     this.add.rectangle(0, 0, VIEW.width, BAR, 0x0b0816, 0.7).setOrigin(0);
     this.add.image(8, 4, 'heart').setOrigin(0);
     this.lives = this.label(28, 0xffffff);
@@ -31,6 +32,22 @@ export default class UI extends Phaser.Scene {
     return { label, back, fill };
   }
 
+  createMeter(name, color, fromBottom) {
+    const y = VIEW.height - fromBottom;
+    const label = this.add.bitmapText(VIEW.width / 2 - 108, y, FONT, name, 8).setOrigin(1, 0);
+    const back = this.add.rectangle(VIEW.width / 2 - 101, y - 1, 202, 10, 0x0b0816).setOrigin(0).setStrokeStyle(1, 0x9a8fd0);
+    const fill = this.add.rectangle(VIEW.width / 2 - 100, y, 200, 8, color).setOrigin(0);
+    return { label, back, fill };
+  }
+
+  showMeters(values) {
+    const amounts = [values?.disease, values?.cure];
+    this.meters.forEach(({ label, back, fill }, i) => {
+      for (const part of [label, back, fill]) part.setVisible(Boolean(values));
+      if (values) fill.setScale(amounts[i], 1);
+    });
+  }
+
   showBoss(boss) {
     const { label, back, fill } = this.bossBar;
     for (const part of [label, back, fill]) part.setVisible(Boolean(boss));
@@ -44,6 +61,7 @@ export default class UI extends Phaser.Scene {
     if (!hud) return;
     this.dialogueBox.show(this.registry.get('dialogue'));
     this.showBoss(this.registry.get('boss'));
+    this.showMeters(this.registry.get('meters'));
     this.lives.setText(`X${hud.lives}`);
     this.pips.forEach((pip, i) => pip.setFillStyle(i < hud.hits ? 0xe8364f : 0x3a3050));
     this.kills.setText(`KILLS ${padNumber(hud.kills)}`);

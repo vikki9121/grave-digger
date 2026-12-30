@@ -63,6 +63,12 @@ export const GHOST = {
   follow: 2.5,
 };
 
+export const CURE = {
+  fillMs: 45000, // DISEASE goes from empty to full
+  relief: 0.15, // share of the DISEASE bar each vial takes back
+  switchCooldownMs: 500,
+};
+
 export const DIALOGUE = {
   msPerLetter: 35,
   holdMs: 1800, // how long a finished taunt stays on screen
