@@ -8,7 +8,12 @@ import Debug from '../systems/Debug.js';
 import Digging from '../systems/Digging.js';
 import { graveAt } from '../entities/graves.js';
 import { createHealth, tickHealth } from '../systems/Health.js';
+import AutoScroll from '../systems/AutoScroll.js';
 import BossFight from '../systems/BossFight.js';
+import ExitGate from '../systems/ExitGate.js';
+import Ghost from '../systems/Ghost.js';
+import Hazards from '../systems/Hazards.js';
+import Wave from '../systems/Wave.js';
 import Input from '../systems/Input.js';
 import { loadLevel } from '../systems/Level.js';
 import Life from '../systems/Life.js';
@@ -27,12 +32,13 @@ export default class Game extends Phaser.Scene {
     this.ended = false;
     this.world = data.world ?? '1-1';
     const settings = levels[this.world];
-    this.scroll = createParallax(this);
+    this.scroll = createParallax(this, settings.theme);
     this.level = loadLevel(this, settings.map);
     this.timer = createTimer(settings.time);
     this.score = createScore();
     this.health = createHealth(PLAYER);
     this.createPlayer();
+    followPlayer(this.cameras.main, this.player, this.level);
     this.digging = new Digging(this, this.level);
     this.enemies = spawnEnemies(this, this.level, (column, row) => row === this.digging.row && Boolean(graveAt(this.digging.graves, column)));
     this.life = new Life(this.player, this.health, {
@@ -40,14 +46,20 @@ export default class Game extends Phaser.Scene {
         this.timer = createTimer(this.timer.total);
         this.controls.clear();
         this.narrator.hush();
-        this.fight.restart();
+        this.goal.restart();
+        this.wave.reset();
+        this.hazards.clear();
+        this.autoScroll?.rewind();
       },
       onGameOver: () => this.finish('GameOver'),
     });
     this.createCheckpoint();
-    this.fight = new BossFight(this, this.level);
+    this.wave = new Wave(this, this.level);
+    this.goal = this.level.points.arena ? new BossFight(this, this.level) : new ExitGate(this, this.level);
+    this.hazards = new Hazards(this, this.level);
+    this.ghost = this.level.hidden ? new Ghost(this, this.level) : null;
+    this.autoScroll = settings.autoScroll ? new AutoScroll(this, settings.autoScroll, this.level.width) : null;
     this.registry.set('boss', null);
-    followPlayer(this.cameras.main, this.player, this.level);
     this.debug = new Debug(this, this.level.terrain);
     this.addHint();
     this.publishHud();
@@ -79,7 +91,7 @@ export default class Game extends Phaser.Scene {
     this.scroll(this.cameras.main.scrollX);
     this.debug.update(this.player);
     this.publishHud();
-    this.registry.set('boss', this.fight.status());
+    this.registry.set('boss', this.goal.status());
   }
 
   fixedStep(dt) {
@@ -91,12 +103,14 @@ export default class Game extends Phaser.Scene {
       this.freeze();
       return;
     }
-    for (const enemy of this.enemies) enemy.step();
     if (this.life.dead) {
       this.digging.cancel();
+      for (const enemy of this.enemies) if (enemy.alive) enemy.setVelocityX(0);
+      this.hazards.clear();
       this.life.step(ms);
       return;
     }
+    for (const enemy of this.enemies) if (enemy.step(ms, this.player)) this.hazards.spit(enemy, this.player);
     tickHealth(this.health, ms);
     this.player.step(this.controls, dt);
     this.blink();
@@ -109,11 +123,15 @@ export default class Game extends Phaser.Scene {
       digging: this.digging,
       onHit: (from) => this.life.hit(from),
     });
-    this.fight.step(ms);
+    this.goal.step(ms);
+    this.wave.step(ms, this.player);
+    this.hazards.step(ms, this.player, (from) => this.life.hit(from));
+    this.ghost?.step(dt, this.player);
+    this.autoScroll?.step(dt, this.player, () => this.life.die());
     this.reachCheckpoint();
     this.narrator.watch(this);
     const fell = this.player.y > this.level.height + VIEW.height / 4;
-    if (this.fight.reachedExit) this.finish('LevelComplete');
+    if (this.goal.reachedExit) this.finish('LevelComplete');
     else if (tickTimer(this.timer, dt) || fell) this.life.die();
   }
 
@@ -121,7 +139,8 @@ export default class Game extends Phaser.Scene {
   freeze() {
     this.player.setVelocityX(0);
     for (const enemy of this.enemies) if (enemy.alive) enemy.setVelocityX(0);
-    this.fight.boss?.setVelocity(0, 0);
+    this.goal.boss?.setVelocity(0, 0);
+    this.hazards.clear();
   }
 
   // Flickers while the hero cannot be hurt.

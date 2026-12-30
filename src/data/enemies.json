@@ -1,3 +1,7 @@
 {
-  "yellow": { "behaviour": "walk", "speed": 50, "texture": "blob-yellow" }
+  "yellow": { "behaviour": "walk", "texture": "blob-yellow", "speed": 50 },
+  "blue": { "behaviour": "jump", "texture": "blob-blue", "waitMs": 1300, "hop": 105, "jumpSpeed": 380, "sight": 260 },
+  "red": { "behaviour": "charge", "texture": "blob-red", "speed": 40, "rush": 190, "sight": 220, "windupMs": 450, "rushMs": 1200, "restMs": 900 },
+  "green": { "behaviour": "spit", "texture": "blob-green", "speed": 25, "everyMs": 2600, "sight": 300 },
+  "rider": { "behaviour": "ride", "texture": "rider", "speed": 210 }
 }

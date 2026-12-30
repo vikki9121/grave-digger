@@ -1,26 +1,131 @@
 {
   "atlases": [
-    { "key": "hero", "image": "assets/atlases/hero.png", "data": "assets/atlases/hero.json" }
+    {
+      "key": "hero",
+      "image": "assets/atlases/hero.png",
+      "data": "assets/atlases/hero.json"
+    }
   ],
   "spritesheets": [
-    { "key": "reaper", "url": "assets/images/reaper.png", "width": 48, "height": 64 },
-    { "key": "blob-yellow", "url": "assets/images/blob-yellow.png", "width": 32, "height": 28 }
+    {
+      "key": "reaper",
+      "url": "assets/images/reaper.png",
+      "width": 48,
+      "height": 64
+    },
+    {
+      "key": "blob-yellow",
+      "url": "assets/images/blob-yellow.png",
+      "width": 32,
+      "height": 28
+    },
+    {
+      "key": "blob-blue",
+      "url": "assets/images/blob-blue.png",
+      "width": 32,
+      "height": 28
+    },
+    {
+      "key": "blob-red",
+      "url": "assets/images/blob-red.png",
+      "width": 32,
+      "height": 28
+    },
+    {
+      "key": "blob-green",
+      "url": "assets/images/blob-green.png",
+      "width": 32,
+      "height": 28
+    },
+    {
+      "key": "rider",
+      "url": "assets/images/rider.png",
+      "width": 48,
+      "height": 40
+    }
   ],
   "images": [
-    { "key": "tiles", "url": "assets/images/tiles.png" },
-    { "key": "sky", "url": "assets/images/sky.png" },
-    { "key": "trees", "url": "assets/images/trees.png" },
-    { "key": "graves", "url": "assets/images/graves.png" },
-    { "key": "heart", "url": "assets/images/heart.png" },
-    { "key": "font", "url": "assets/images/font.png" }
+    {
+      "key": "tiles",
+      "url": "assets/images/tiles.png"
+    },
+    {
+      "key": "sky",
+      "url": "assets/images/sky.png"
+    },
+    {
+      "key": "trees",
+      "url": "assets/images/trees.png"
+    },
+    {
+      "key": "graves",
+      "url": "assets/images/graves.png"
+    },
+    {
+      "key": "heart",
+      "url": "assets/images/heart.png"
+    },
+    {
+      "key": "font",
+      "url": "assets/images/font.png"
+    },
+    {
+      "key": "ghost",
+      "url": "assets/images/ghost.png"
+    },
+    {
+      "key": "window",
+      "url": "assets/images/window.png"
+    },
+    {
+      "key": "spit",
+      "url": "assets/images/spit.png"
+    },
+    {
+      "key": "pot",
+      "url": "assets/images/pot.png"
+    },
+    {
+      "key": "sky-dusk",
+      "url": "assets/images/sky-dusk.png"
+    },
+    {
+      "key": "houses-far",
+      "url": "assets/images/houses-far.png"
+    },
+    {
+      "key": "houses",
+      "url": "assets/images/houses.png"
+    },
+    {
+      "key": "spiral",
+      "url": "assets/images/spiral.png"
+    }
   ],
   "tilemaps": [
-    { "key": "level-1-1", "url": "assets/tilemaps/level-1-1.json" }
+    {
+      "key": "level-1-1",
+      "url": "assets/tilemaps/level-1-1.json"
+    },
+    {
+      "key": "level-1-2",
+      "url": "assets/tilemaps/level-1-2.json"
+    },
+    {
+      "key": "level-1-3",
+      "url": "assets/tilemaps/level-1-3.json"
+    }
   ],
   "fonts": [
-    { "family": "Noto Sans Tamil", "url": "assets/fonts/NotoSansTamil.ttf" }
+    {
+      "family": "Noto Sans Tamil",
+      "url": "assets/fonts/NotoSansTamil.ttf"
+    }
   ],
   "json": [
-    { "key": "font-layout", "url": "assets/images/font.json" }
+    {
+      "key": "font-layout",
+      "url": "assets/images/font.json"
+    }
   ]
 }

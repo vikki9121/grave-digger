@@ -1,36 +1,66 @@
 import Phaser from 'phaser';
 import enemies from '../data/enemies.json';
+import { behave, createMind } from './behaviours.js';
 
-// Yellow blob: walks back and forth, turning at walls and ledge edges.
 export default class Enemy extends Phaser.Physics.Arcade.Sprite {
   constructor(scene, kind, x, groundY, map, isGrave) {
     const settings = enemies[kind];
-    super(scene, x, groundY - 14, settings.texture, 0);
+    const rides = settings.behaviour === 'ride';
+    super(scene, x, groundY - (rides ? 20 : 14), settings.texture, 0);
     scene.add.existing(this);
     scene.physics.add.existing(this);
     this.settings = settings;
     this.map = map;
     this.isGrave = isGrave;
-    this.direction = -1;
+    this.mind = createMind();
     this.alive = true;
-    this.body.setSize(24, 22).setOffset(4, 6);
-    this.setCollideWorldBounds(true);
+    this.rides = rides;
+    if (rides) {
+      this.body.setAllowGravity(false);
+      this.body.setSize(36, 34).setOffset(6, 6);
+    } else {
+      this.body.setSize(24, 22).setOffset(4, 6);
+      this.setCollideWorldBounds(true);
+    }
     createAnimation(scene, settings.texture);
     this.play(`${settings.texture}-walk`);
   }
 
-  step() {
-    if (!this.alive || !this.body.blocked.down) return;
-    const { blocked } = this.body;
-    const wall = this.direction < 0 ? blocked.left : blocked.right;
-    if (wall || !this.hasFloorAhead()) this.direction *= -1;
-    this.setVelocityX(this.direction * this.settings.speed);
-    this.setFlipX(this.direction > 0);
+  // Returns true when the enemy wants to spit at the hero.
+  step(dtMs, hero) {
+    if (!this.alive) return false;
+    if (this.rides) {
+      this.setVelocityX(-this.settings.speed);
+      return false;
+    }
+    if (this.y > this.map.heightInPixels + 60) {
+      this.vanish();
+      return false;
+    }
+    const { vx, vy, spit } = behave(this.mind, this.sense(hero), this.settings, dtMs);
+    // in the air only a jumper sets its own course
+    if (vx !== undefined && (this.body.blocked.down || vy !== undefined)) this.setVelocityX(vx);
+    if (vy !== undefined) this.setVelocityY(vy);
+    this.setFlipX(this.mind.direction > 0);
+    this.setTintFill(0xffffff);
+    if (this.mind.mode !== 'windup' || this.mind.ms % 140 > 70) this.clearTint();
+    return Boolean(spit);
   }
 
-  hasFloorAhead() {
-    const x = this.direction < 0 ? this.body.left - 2 : this.body.right + 2;
-    const column = Math.floor(x / this.map.tileWidth);
+  sense(hero) {
+    const { blocked, center } = this.body;
+    return {
+      dx: hero.x - this.x,
+      dy: hero.body.center.y - center.y,
+      grounded: blocked.down,
+      blocked: this.mind.direction < 0 ? blocked.left : blocked.right,
+      floorAhead: !blocked.down || this.hasFloorAt(this.mind.direction * 14),
+      floorAt: (offset) => this.hasFloorAt(offset),
+    };
+  }
+
+  hasFloorAt(offset) {
+    const column = Math.floor((this.body.center.x + offset) / this.map.tileWidth);
     const row = Math.floor((this.body.bottom + 4) / this.map.tileHeight);
     // blobs don't notice dug graves, which is how they end up in them
     return this.isGrave(column, row) || Boolean(this.map.getTileAt(column, row, false, 'terrain'));
@@ -58,12 +88,14 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
   stopActing() {
     this.alive = false;
     this.anims.stop();
+    this.clearTint();
   }
 
   // Knocked flying by the shovel.
   kill(direction) {
     this.stopActing();
     this.body.checkCollision.none = true;
+    this.body.setAllowGravity(true);
     this.setCollideWorldBounds(false);
     this.setVelocity(direction * 160, -260);
     this.scene.tweens.add({ targets: this, angle: direction * 360, alpha: 0, duration: 600, onComplete: () => this.destroy() });

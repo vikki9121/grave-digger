@@ -202,6 +202,105 @@ function buildReaper() {
   save('reaper', img);
 }
 
+// Two 48x40 frames of a hooded rider on a scooter, facing left.
+function buildRider() {
+  const img = image(96, 40);
+  const p = painter(img);
+  [0, 1].forEach((frame) => {
+    const x = frame * 48;
+    for (const wheel of [11, 37]) {
+      p.disc(x + wheel, 33, 6, '#171022');
+      p.disc(x + wheel, 33, 2 + frame, '#8f8aa8');
+    }
+    p.rect(x + 10, 26, 28, 6, '#c0392f');
+    p.rect(x + 6, 14, 4, 16, '#c0392f');
+    p.rect(x + 3, 14, 10, 3, '#8f8aa8');
+    for (let y = 10; y < 28; y++) p.rect(x + 20 - Math.floor((y - 10) / 5), y, 13 + Math.floor((y - 10) / 4), 1, '#2a1f3d');
+    p.disc(x + 24, 9, 8, '#3a2b55');
+    p.disc(x + 21, 10, 4, '#0b0713');
+    p.rect(x + 18, 9, 2, 2, '#f6e27a');
+    p.line(x + 22, 17, x + 9, 17, 2, '#3a2b55');
+  });
+  save('rider', img);
+}
+
+function buildSmallThings() {
+  const ghost = image(40, 48);
+  let p = painter(ghost);
+  p.disc(16, 16, 14, '#e8fbff', 220);
+  p.rect(2, 16, 29, 22, '#e8fbff', 220);
+  for (let x = 2; x < 31; x += 10) p.disc(x + 4, 38, 4, '#e8fbff', 220);
+  p.rect(9, 12, 4, 6, '#1b1024');
+  p.rect(19, 12, 4, 6, '#1b1024');
+  p.disc(30, 28, 8, '#c9a54a');
+  p.disc(30, 28, 5, '#8fe3ff');
+  p.line(34, 33, 38, 42, 3, '#8a5a34');
+  save('ghost', ghost);
+
+  const win = image(40, 48);
+  p = painter(win);
+  p.rect(0, 0, 40, 48, '#2a1c33');
+  p.rect(3, 3, 34, 42, '#f6c75a');
+  p.disc(20, 20, 8, '#2a1c33');
+  p.rect(10, 29, 21, 16, '#2a1c33');
+  p.rect(19, 3, 2, 14, '#2a1c33');
+  save('window', win);
+
+  const spit = image(12, 12);
+  p = painter(spit);
+  p.disc(6, 6, 5, '#2f9b3f');
+  p.disc(5, 5, 3, '#9cff6a');
+  save('spit', spit);
+
+  const pot = image(14, 14);
+  p = painter(pot);
+  p.rect(2, 5, 10, 8, '#b5563a');
+  p.rect(1, 3, 12, 3, '#d9714f');
+  p.disc(7, 2, 2, '#5fc7a0');
+  save('pot', pot);
+}
+
+function buildDusk() {
+  const sky = image(640, 360);
+  const p = painter(sky);
+  const bands = ['#3b2a5e', '#5a3470', '#7d4178', '#a85374', '#cf6d6a', '#e89463'];
+  bands.forEach((color, i) => p.rect(0, i * 60, 640, 60, color));
+  p.disc(130, 90, 26, '#ffe0a0', 200);
+  p.rect(0, 300, 640, 60, '#140c22'); // only ever seen down the pits
+  save('sky-dusk', sky);
+  buildHouses('houses-far', 240, '#4a3566', '#3c2a55', '#c98f62', 41);
+  buildHouses('houses', 250, '#342349', '#251837', '#f6c75a', 57);
+}
+
+function buildHouses(name, height, color, roof, lit, seed) {
+  const img = image(640, height);
+  const p = painter(img);
+  const rnd = random(seed);
+  for (let x = 0; x < 640; x += 128) {
+    const top = 50 + Math.floor(rnd() * 40);
+    p.rect(x + 8, top, 108, height - top, color);
+    for (let k = 0; k < 34; k++) p.rect(x + 62 - k * 1.9, top - 34 + k, k * 3.8, 1, roof);
+    for (let wx = x + 20; wx < x + 100; wx += 28) {
+      for (let wy = top + 14; wy < height - 30; wy += 30) if (rnd() < 0.7) p.rect(wx, wy, 14, 16, lit);
+    }
+  }
+  save(name, img);
+}
+
+function buildSpiral() {
+  const size = 736; // covers the screen's diagonal at any angle
+  const img = image(size, size);
+  const p = painter(img);
+  const c = size / 2;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const turn = (Math.atan2(y - c, x - c) / Math.PI) * 3 + Math.hypot(x - c, y - c) / 34;
+      p.set(x, y, ((turn % 2) + 2) % 2 < 1 ? '#0b2f3d' : '#13596a');
+    }
+  }
+  save('spiral', img);
+}
+
 function buildHeart() {
   const rows = ['.##.##.', '#o####.', '#######', '#######', '.#####.', '..###..', '...#...'];
   const img = image(14, 14);
@@ -246,6 +345,13 @@ buildTrees();
 buildGraves();
 buildHeart();
 buildReaper();
+buildRider();
+buildSmallThings();
+buildDusk();
+buildSpiral();
+buildBlob('blue', '#4aa8ff', '#2a6fc4', '#bfe2ff');
+buildBlob('red', '#f0574f', '#b02a36', '#ffc0b8');
+buildBlob('green', '#6fd44f', '#3b9434', '#d6ffb0');
 buildBlob('yellow', '#f4c93c', '#c98f22', '#fff1a8');
 buildFont();
 console.log(`Placeholder art written to ${OUT}`);

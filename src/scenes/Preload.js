@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { VIEW } from '../config.js';
+import levels from '../data/levels.json';
 import { registerPixelFont } from '../systems/PixelFont.js';
 
 export default class Preload extends Phaser.Scene {
@@ -22,7 +23,9 @@ export default class Preload extends Phaser.Scene {
   async create() {
     registerPixelFont(this);
     await this.loadWebFonts();
-    this.scene.start('Game');
+    // while developing, ?level=1-2 jumps straight to a level
+    const level = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('level') : null;
+    this.scene.start('Game', levels[level] ? { world: level } : {});
   }
 
   // Canvas text can't wait for a font by itself, so load them before the first scene.

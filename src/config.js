@@ -47,6 +47,22 @@ export const BOSS = {
   triggerDepth: 80, // px into the arena before the fight starts
 };
 
+export const HAZARDS = {
+  spitSpeed: 110, // px/s, slow enough to jump over or bat away
+  lifeMs: 4000,
+  throwEveryMs: 2200,
+  throwRange: 280, // px either side of a window
+  lobSeconds: 0.9, // flight time of a thrown pot
+};
+
+export const WAVE = { count: 5, everyMs: 1500, firstAfterMs: 1200 };
+
+export const GHOST = {
+  leadPx: 90, // how far ahead of the hero it floats
+  radius: 150, // hidden ledges this close (sideways) are solid
+  follow: 2.5,
+};
+
 export const DIALOGUE = {
   msPerLetter: 35,
   holdMs: 1800, // how long a finished taunt stays on screen

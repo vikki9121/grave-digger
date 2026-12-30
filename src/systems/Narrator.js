@@ -13,7 +13,8 @@ export default class Narrator {
   }
 
   play(name, options) {
-    return playScene(this.dialogue, script.scenes[name], options);
+    const lines = script.scenes[name];
+    return lines ? playScene(this.dialogue, lines, options) : false;
   }
 
   // Plays a line the first time its moment comes, and never again this run.

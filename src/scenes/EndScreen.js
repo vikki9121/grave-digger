@@ -9,7 +9,7 @@ const READY_AFTER_MS = 600;
 // Shared layout for the screens between runs: title, result rows, then jump to continue.
 export default class EndScreen extends Phaser.Scene {
   showScreen(world, title, rows, prompt) {
-    this.world = world;
+    this.nextRun = { world, retry: true };
     // counted in update(): the scene clock is stale until the first frame
     this.waitedMs = 0;
     this.controls = new Input(this);
@@ -21,7 +21,7 @@ export default class EndScreen extends Phaser.Scene {
   update(time, delta) {
     this.waitedMs += delta;
     const pressed = this.controls.takePress('jump');
-    if (pressed && this.waitedMs >= READY_AFTER_MS) this.scene.start('Game', { world: this.world, retry: true });
+    if (pressed && this.waitedMs >= READY_AFTER_MS) this.scene.start('Game', this.nextRun);
   }
 
   line(text, y, size, tint) {
