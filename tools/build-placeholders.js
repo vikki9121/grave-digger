@@ -174,6 +174,34 @@ function buildBlob(name, body, shade, shine) {
   save(`blob-${name}`, img);
 }
 
+// Two 48x64 frames: open to attack, and shielded with the hourglass glowing.
+function buildReaper() {
+  const img = image(96, 64);
+  const p = painter(img);
+  [0, 1].forEach((frame) => {
+    const x = frame * 48;
+    if (frame === 1) p.disc(x + 24, 32, 23, '#b98cff', 70);
+    for (let y = 18; y < 62; y++) {
+      const half = 8 + Math.floor((y - 18) / 5);
+      p.rect(x + 24 - half, y, half * 2, 1, '#2a1f3d');
+      p.set(x + 24 - half, y, '#8f7fc0');
+      p.set(x + 23 + half, y, '#8f7fc0');
+    }
+    p.disc(x + 24, 16, 13, '#3a2b55');
+    p.disc(x + 22, 18, 8, '#0b0713');
+    p.rect(x + 17, 16, 3, 2, frame ? '#ff6a6a' : '#f6e27a');
+    p.rect(x + 24, 16, 3, 2, frame ? '#ff6a6a' : '#f6e27a');
+    const sand = frame ? '#f6e27a' : '#6c6880';
+    p.rect(x + 3, 30, 12, 2, '#c9a54a');
+    p.rect(x + 3, 46, 12, 2, '#c9a54a');
+    for (let k = 0; k < 7; k++) {
+      p.rect(x + 4 + k * 0.7, 32 + k, 10 - k * 1.4, 1, sand);
+      p.rect(x + 8 - k * 0.7, 39 + k, 2 + k * 1.4, 1, sand);
+    }
+  });
+  save('reaper', img);
+}
+
 function buildHeart() {
   const rows = ['.##.##.', '#o####.', '#######', '#######', '.#####.', '..###..', '...#...'];
   const img = image(14, 14);
@@ -217,6 +245,7 @@ buildSky();
 buildTrees();
 buildGraves();
 buildHeart();
+buildReaper();
 buildBlob('yellow', '#f4c93c', '#c98f22', '#fff1a8');
 buildFont();
 console.log(`Placeholder art written to ${OUT}`);

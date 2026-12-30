@@ -36,6 +36,17 @@ export const DIG = {
   knockRange: 96, // a shovel hit sends a blob into a grave this close behind it
 };
 
+export const BOSS = {
+  hp: 5,
+  speed: 45, // px/s while open to attack
+  fastSpeed: 85, // px/s while time is slowed
+  cycleMs: { cooldown: 3500, warning: 900, active: 3000 },
+  heroSlow: 0.55, // share of normal speed the hero keeps while time is slowed
+  safeMs: 700, // no further hits or contact damage right after a hit
+  knockback: 220,
+  triggerDepth: 80, // px into the arena before the fight starts
+};
+
 export const DIALOGUE = {
   msPerLetter: 35,
   holdMs: 1800, // how long a finished taunt stays on screen

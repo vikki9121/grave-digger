@@ -14,6 +14,7 @@ export default class UI extends Phaser.Scene {
 
   create() {
     this.dialogueBox = new DialogueBox(this);
+    this.bossBar = this.createBossBar();
     this.add.rectangle(0, 0, VIEW.width, BAR, 0x0b0816, 0.7).setOrigin(0);
     this.add.image(8, 4, 'heart').setOrigin(0);
     this.lives = this.label(28, 0xffffff);
@@ -23,10 +24,26 @@ export default class UI extends Phaser.Scene {
     this.time = this.label(VIEW.width - 8, 0xffffff).setOrigin(1, 0);
   }
 
+  createBossBar() {
+    const label = this.add.bitmapText(VIEW.width / 2, VIEW.height - 34, FONT, '', 8).setOrigin(0.5, 0);
+    const back = this.add.rectangle(VIEW.width / 2 - 101, VIEW.height - 22, 202, 10, 0x0b0816).setOrigin(0).setStrokeStyle(1, 0x9a8fd0);
+    const fill = this.add.rectangle(VIEW.width / 2 - 100, VIEW.height - 21, 200, 8, 0xe8364f).setOrigin(0);
+    return { label, back, fill };
+  }
+
+  showBoss(boss) {
+    const { label, back, fill } = this.bossBar;
+    for (const part of [label, back, fill]) part.setVisible(Boolean(boss));
+    if (!boss) return;
+    label.setText(boss.vulnerable ? 'REAPER - HIT IT NOW' : 'REAPER - SHIELDED');
+    fill.setSize((200 * boss.hp) / boss.max, 8).setFillStyle(boss.vulnerable ? 0xe8364f : 0x8a63d2);
+  }
+
   update() {
     const hud = this.registry.get('hud');
     if (!hud) return;
     this.dialogueBox.show(this.registry.get('dialogue'));
+    this.showBoss(this.registry.get('boss'));
     this.lives.setText(`X${hud.lives}`);
     this.pips.forEach((pip, i) => pip.setFillStyle(i < hud.hits ? 0xe8364f : 0x3a3050));
     this.kills.setText(`KILLS ${padNumber(hud.kills)}`);

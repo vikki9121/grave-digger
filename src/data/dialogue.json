@@ -1,22 +1,75 @@
 {
   "speakers": {
-    "digger": { "en": "DIGGER", "ta": "டிக்கர்" },
-    "moon": { "en": "MOON", "ta": "நிலா" }
+    "digger": {
+      "en": "DIGGER",
+      "ta": "டிக்கர்"
+    },
+    "moon": {
+      "en": "MOON",
+      "ta": "நிலா"
+    },
+    "reaper": {
+      "en": "REAPER",
+      "ta": "எமன்"
+    }
   },
   "scenes": {
     "intro-1-1": [
-      { "speaker": "digger", "en": "Another night, another hole to dig.", "ta": "இன்னொரு ராத்திரி, இன்னொரு குழி." },
-      { "speaker": "moon", "en": "Dig well, Digger. The blobs are awake.", "ta": "நல்லா தோண்டு. உருண்டைப் பூதங்கள் எல்லாம் முழிச்சிடுச்சு." },
-      { "speaker": "digger", "en": "Then I had better tuck them in.", "ta": "அப்போ அவங்கள தூங்க வைக்க வேண்டியதுதான்." }
+      {
+        "speaker": "digger",
+        "en": "Another night, another hole to dig.",
+        "ta": "இன்னொரு ராத்திரி, இன்னொரு குழி."
+      },
+      {
+        "speaker": "moon",
+        "en": "Dig well, Digger. The blobs are awake.",
+        "ta": "நல்லா தோண்டு. உருண்டைப் பூதங்கள் எல்லாம் முழிச்சிடுச்சு."
+      },
+      {
+        "speaker": "digger",
+        "en": "Then I had better tuck them in.",
+        "ta": "அப்போ அவங்கள தூங்க வைக்க வேண்டியதுதான்."
+      }
     ],
     "first-burial": [
-      { "speaker": "digger", "en": "Rest well. Stay down there.", "ta": "நிம்மதியா தூங்கு. எழுந்திரிக்காத." }
+      {
+        "speaker": "digger",
+        "en": "Rest well. Stay down there.",
+        "ta": "நிம்மதியா தூங்கு. எழுந்திரிக்காத."
+      }
     ],
     "checkpoint": [
-      { "speaker": "moon", "en": "Still alive? How disappointing.", "ta": "இன்னும் உயிரோட இருக்கியா? ஏமாத்திட்டியே." }
+      {
+        "speaker": "moon",
+        "en": "Still alive? How disappointing.",
+        "ta": "இன்னும் உயிரோட இருக்கியா? ஏமாத்திட்டியே."
+      }
     ],
     "time-low": [
-      { "speaker": "moon", "en": "Tick tock, Digger. Tick tock.", "ta": "டிக் டாக், டிக்கர். நேரம் ஓடுது." }
+      {
+        "speaker": "moon",
+        "en": "Tick tock, Digger. Tick tock.",
+        "ta": "டிக் டாக், டிக்கர். நேரம் ஓடுது."
+      }
+    ],
+    "boss": [
+      {
+        "speaker": "reaper",
+        "en": "You dig too much, little man. Your time is up.",
+        "ta": "ரொம்ப தோண்டுற, தம்பி. உன் நேரம் முடிஞ்சிடுச்சு."
+      },
+      {
+        "speaker": "digger",
+        "en": "Nice hourglass. I have a shovel.",
+        "ta": "நல்ல மணல் கடிகாரம். என்கிட்ட மண்வெட்டி இருக்கு."
+      }
+    ],
+    "boss-down": [
+      {
+        "speaker": "reaper",
+        "en": "This is only the first night...",
+        "ta": "இது முதல் ராத்திரி தான்..."
+      }
     ]
   }
 }

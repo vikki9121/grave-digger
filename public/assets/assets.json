@@ -3,6 +3,7 @@
     { "key": "hero", "image": "assets/atlases/hero.png", "data": "assets/atlases/hero.json" }
   ],
   "spritesheets": [
+    { "key": "reaper", "url": "assets/images/reaper.png", "width": 48, "height": 64 },
     { "key": "blob-yellow", "url": "assets/images/blob-yellow.png", "width": 32, "height": 28 }
   ],
   "images": [

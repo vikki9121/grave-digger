@@ -48,6 +48,13 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
     scene.tweens.add({ targets: cross, y: '-=18', alpha: 0, delay: 250, duration: 700, onComplete: () => cross.forEach((part) => part.destroy()) });
   }
 
+  // Removed without counting as a kill.
+  vanish() {
+    this.stopActing();
+    this.body.enable = false;
+    this.scene.tweens.add({ targets: this, alpha: 0, duration: 300, onComplete: () => this.destroy() });
+  }
+
   stopActing() {
     this.alive = false;
     this.anims.stop();

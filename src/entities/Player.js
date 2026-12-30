@@ -28,6 +28,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     this.attack = createAttack();
     this.hurtMs = 0;
     this.digging = false;
+    this.slow = 1;
   }
 
   setCheckpoint(x, groundY) {
@@ -41,7 +42,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
       this.knockedBack(input, dtSeconds);
       return;
     }
-    const phase = stepAttack(this.attack, input.takePress('attack'), dtSeconds * 1000, COMBAT.swingMs);
+    const phase = stepAttack(this.attack, input.takePress('attack'), dtSeconds * 1000 * this.slow, COMBAT.swingMs);
     this.digging = onGround && phase === 'ready' && input.held('dig');
     this.run(input, onGround, dtSeconds);
     this.jump(input, onGround, dtSeconds);
@@ -86,10 +87,10 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
 
   run(input, onGround, dt) {
     const direction = Number(input.held('right')) - Number(input.held('left'));
-    const accel = onGround ? PLAYER.accel : PLAYER.airAccel;
+    const accel = (onGround ? PLAYER.accel : PLAYER.airAccel) * this.slow;
     // swinging on the ground plants the feet
     const planted = onGround && (this.attack.phase !== 'ready' || this.digging);
-    const target = planted ? 0 : direction * PLAYER.runSpeed;
+    const target = planted ? 0 : direction * PLAYER.runSpeed * this.slow;
     const vx = this.body.velocity.x;
     const next = vx < target ? Math.min(vx + accel * dt, target) : Math.max(vx - accel * dt, target);
     this.setVelocityX(next);
