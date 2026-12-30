@@ -75,6 +75,8 @@ export default class Game extends Phaser.Scene {
   }
 
   addHint() {
+    // too small to read on a shrunken screen, and phones have no keyboard anyway
+    if (this.scale.zoom < 1) return;
     this.add
       .bitmapText(VIEW.width / 2, VIEW.height - 20, FONT, 'MOVE: A D / ARROWS   JUMP: Z / SPACE', 8)
       .setOrigin(0.5, 0)

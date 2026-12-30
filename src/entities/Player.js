@@ -55,9 +55,14 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     if (cut) this.setVelocityY(this.body.velocity.y * PLAYER.jumpCut);
   }
 
+  pushingWall() {
+    const { blocked } = this.body;
+    return this.facing > 0 ? blocked.right : blocked.left;
+  }
+
   animate(onGround) {
     if (!onGround) this.play('hero-air', true);
-    else if (Math.abs(this.body.velocity.x) > 10) this.play('hero-run', true);
+    else if (Math.abs(this.body.velocity.x) > 10 && !this.pushingWall()) this.play('hero-run', true);
     else this.play('hero-idle', true);
   }
 }

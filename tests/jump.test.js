@@ -24,6 +24,17 @@ describe('jump rules', () => {
     expect(run(state, { pressed: true }).jump).toBe(true);
   });
 
+  it('allows exactly the configured coyote time', () => {
+    const onStep = (n) => {
+      const state = createJumpState();
+      run(state, { onGround: true });
+      run(state, {}, n - 1);
+      return run(state, { pressed: true }).jump;
+    };
+    expect(onStep(6)).toBe(true); // 100ms
+    expect(onStep(7)).toBe(false);
+  });
+
   it('does not jump once coyote time has passed', () => {
     const state = createJumpState();
     run(state, { onGround: true });

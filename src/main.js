@@ -5,11 +5,12 @@ import Preload from './scenes/Preload.js';
 import UI from './scenes/UI.js';
 import Game from './scenes/Game.js';
 
-// Whole-number zoom keeps every pixel the same size. Windows smaller than
-// 640x360 (phones held upright) shrink to fit instead.
+// A whole number of screen (device) pixels per game pixel keeps them all the same
+// size, also with display scaling. Windows smaller than 640x360 shrink to fit.
 function zoomFor(width, height) {
   const fit = Math.min(width / VIEW.width, height / VIEW.height);
-  return fit >= 1 ? Math.floor(fit) : fit;
+  const ratio = window.devicePixelRatio || 1;
+  return fit >= 1 ? Math.floor(fit * ratio) / ratio : fit;
 }
 
 const game = new Phaser.Game({
