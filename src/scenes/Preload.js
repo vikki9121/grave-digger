@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { VIEW } from '../config.js';
 import levels from '../data/levels.json';
+import { startMusic } from '../systems/Music.js';
 import { registerPixelFont } from '../systems/PixelFont.js';
 
 export default class Preload extends Phaser.Scene {
@@ -10,7 +11,8 @@ export default class Preload extends Phaser.Scene {
 
   preload() {
     this.drawProgressBar();
-    const { atlases, spritesheets, images, tilemaps, json } = this.cache.json.get('manifest');
+    const { atlases, spritesheets, images, tilemaps, json, music } = this.cache.json.get('manifest');
+    if (music) this.load.audio('music', music.url);
     for (const { key, image, data } of atlases) this.load.atlas(key, image, data);
     for (const { key, url, width, height } of spritesheets) {
       this.load.spritesheet(key, url, { frameWidth: width, frameHeight: height });
@@ -22,6 +24,7 @@ export default class Preload extends Phaser.Scene {
 
   async create() {
     registerPixelFont(this);
+    startMusic(this.game);
     await this.loadWebFonts();
     // while developing, ?level=1-2 jumps straight to a level
     const level = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('level') : null;

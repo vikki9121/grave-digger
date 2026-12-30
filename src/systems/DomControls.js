@@ -49,7 +49,19 @@ export function showTouch(visible) {
   if (touchRoot) update();
 }
 
-export function createDomControls() {
+// Keeps the corner buttons above the picture when there is room (phones held upright),
+// otherwise just under its top bar.
+function placeCorner(game) {
+  const picture = game.canvas.getBoundingClientRect();
+  const top = picture.top >= 80 ? picture.top - 74 : picture.top + picture.height * 0.09;
+  const right = window.innerWidth - picture.right + 8;
+  for (const element of document.querySelectorAll('button.sound, button.pause')) {
+    element.style.right = `${right}px`;
+    element.style.top = `${element.classList.contains('pause') ? top + 34 : top}px`;
+  }
+}
+
+export function createDomControls(game) {
   touchRoot = document.createElement('div');
   touchRoot.id = 'touch';
   document.body.append(touchRoot);
@@ -68,4 +80,8 @@ export function createDomControls() {
   }, { passive: true });
   refreshSoundButton();
   update();
+  // after the game has resized its canvas
+  const place = () => requestAnimationFrame(() => placeCorner(game));
+  game.events.once('ready', place);
+  window.addEventListener('resize', place);
 }

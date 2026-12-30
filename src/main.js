@@ -12,6 +12,7 @@ import Splash from './scenes/Splash.js';
 import { initAudio } from './systems/Audio.js';
 import { createDomControls } from './systems/DomControls.js';
 import { watchGamepads } from './systems/gamepad.js';
+import { watchMusic } from './systems/Music.js';
 
 // A whole number of screen (device) pixels per game pixel keeps them all the same
 // size, also with display scaling. Windows smaller than 640x360 shrink to fit.
@@ -36,8 +37,9 @@ const game = new Phaser.Game({
   scene: [Boot, Preload, Splash, Menu, Game, UI, GameOver, LevelComplete, Pause],
 });
 
-createDomControls();
+createDomControls(game);
 watchGamepads(game);
+watchMusic(game);
 game.events.once('ready', () => initAudio(game));
 
 window.addEventListener('resize', () => game.scale.setZoom(zoomFor(window.innerWidth, window.innerHeight)));
