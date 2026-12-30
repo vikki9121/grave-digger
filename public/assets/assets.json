@@ -1,0 +1,5 @@
+{
+  "atlases": [
+    { "key": "hero", "image": "assets/atlases/hero.png", "data": "assets/atlases/hero.json" }
+  ]
+}

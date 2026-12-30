@@ -1,0 +1,31 @@
+import Phaser from 'phaser';
+import { PHYSICS, VIEW } from './config.js';
+import Boot from './scenes/Boot.js';
+import Preload from './scenes/Preload.js';
+import Game from './scenes/Game.js';
+
+// Whole-number zoom keeps every pixel the same size. Windows smaller than
+// 640x360 (phones held upright) shrink to fit instead.
+function zoomFor(width, height) {
+  const fit = Math.min(width / VIEW.width, height / VIEW.height);
+  return fit >= 1 ? Math.floor(fit) : fit;
+}
+
+const game = new Phaser.Game({
+  type: Phaser.AUTO,
+  parent: 'game',
+  width: VIEW.width,
+  height: VIEW.height,
+  backgroundColor: '#1b1830',
+  pixelArt: true,
+  scale: { mode: Phaser.Scale.NONE, zoom: zoomFor(window.innerWidth, window.innerHeight) },
+  physics: {
+    default: 'arcade',
+    arcade: { gravity: { y: PHYSICS.gravity }, fps: PHYSICS.fps, fixedStep: true, debug: true },
+  },
+  scene: [Boot, Preload, Game],
+});
+
+window.addEventListener('resize', () => game.scale.setZoom(zoomFor(window.innerWidth, window.innerHeight)));
+
+if (import.meta.env.DEV) window.game = game; // handy in the browser console
