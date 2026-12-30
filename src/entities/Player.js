@@ -27,6 +27,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     this.jumpState = createJumpState();
     this.attack = createAttack();
     this.hurtMs = 0;
+    this.digging = false;
   }
 
   setCheckpoint(x, groundY) {
@@ -41,6 +42,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
       return;
     }
     const phase = stepAttack(this.attack, input.takePress('attack'), dtSeconds * 1000, COMBAT.swingMs);
+    this.digging = onGround && phase === 'ready' && input.held('dig');
     this.run(input, onGround, dtSeconds);
     this.jump(input, onGround, dtSeconds);
     this.animate(onGround, phase);
@@ -55,6 +57,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
   }
 
   hurt(fromDirection) {
+    this.digging = false;
     this.hurtMs = COMBAT.hurtMs;
     this.attack = createAttack();
     // otherwise the ground time from before the hit still allows a mid-air jump
@@ -66,6 +69,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
 
   // No death frames exist in the video, so the hero tips over and fades.
   fallDown() {
+    this.digging = false;
     this.attack = createAttack();
     this.setTint(0xff5566);
     this.setVelocityX(0);
@@ -84,7 +88,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     const direction = Number(input.held('right')) - Number(input.held('left'));
     const accel = onGround ? PLAYER.accel : PLAYER.airAccel;
     // swinging on the ground plants the feet
-    const planted = onGround && this.attack.phase !== 'ready';
+    const planted = onGround && (this.attack.phase !== 'ready' || this.digging);
     const target = planted ? 0 : direction * PLAYER.runSpeed;
     const vx = this.body.velocity.x;
     const next = vx < target ? Math.min(vx + accel * dt, target) : Math.max(vx - accel * dt, target);
@@ -114,6 +118,7 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     if (phase === 'windup') this.play('hero-windup', true);
     else if (phase !== 'ready') this.play('hero-strike', true);
     else if (!onGround) this.play('hero-air', true);
+    else if (this.digging) this.play('hero-dig', true);
     else if (Math.abs(this.body.velocity.x) > 10 && !this.pushingWall()) this.play('hero-run', true);
     else this.play('hero-idle', true);
   }
@@ -128,4 +133,5 @@ function createAnimations(scene) {
   scene.anims.create({ key: 'hero-air', frames: frames('walk1') });
   scene.anims.create({ key: 'hero-windup', frames: frames('raise') });
   scene.anims.create({ key: 'hero-strike', frames: frames('dig') });
+  scene.anims.create({ key: 'hero-dig', frames: frames('raise', 'dig'), frameRate: 6, repeat: -1 });
 }

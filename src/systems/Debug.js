@@ -32,6 +32,10 @@ export default class Debug {
     world.debugGraphic.setVisible(this.visible);
     if (!this.visible) world.debugGraphic.clear();
     this.text.setVisible(this.visible);
+    this.drawTiles();
+  }
+
+  drawTiles() {
     this.tiles.clear();
     if (this.visible) this.terrain.renderDebug(this.tiles, TILE_STYLE);
   }
@@ -39,6 +43,7 @@ export default class Debug {
   update(player) {
     if (!this.visible) return;
     const fps = Math.round(this.scene.game.loop.actualFps);
+    this.drawTiles(); // ground changes when graves are dug or filled
     this.text.setText(`FPS ${fps}\nx ${Math.round(player.x)}  y ${Math.round(player.y)}`);
   }
 }

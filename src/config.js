@@ -29,6 +29,13 @@ export const COMBAT = {
   deathMs: 1100, // fall-over pause before respawning
 };
 
+export const DIG = {
+  holdMs: 600, // how long the button is held to dig or fill
+  maxOpen: 2,
+  buryDepth: 8, // px below ground level at which a blob counts as buried
+  knockRange: 96, // a shovel hit sends a blob into a grave this close behind it
+};
+
 export const CAMERA = {
   lerp: 0.12, // share of the remaining distance covered each frame
   lookAhead: 60, // px shown ahead of the facing direction
@@ -40,4 +47,5 @@ export const KEYS = {
   right: ['RIGHT', 'D'],
   jump: ['Z', 'SPACE', 'UP', 'W'],
   attack: ['X', 'J'],
+  dig: ['C', 'K'],
 };

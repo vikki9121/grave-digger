@@ -5,6 +5,8 @@ import Player from '../entities/Player.js';
 import { followPlayer, updateLookAhead } from '../systems/Camera.js';
 import { resolveCombat, spawnEnemies } from '../systems/Combat.js';
 import Debug from '../systems/Debug.js';
+import Digging from '../systems/Digging.js';
+import { graveAt } from '../entities/graves.js';
 import { createHealth, tickHealth } from '../systems/Health.js';
 import Input from '../systems/Input.js';
 import { loadLevel } from '../systems/Level.js';
@@ -28,7 +30,8 @@ export default class Game extends Phaser.Scene {
     this.score = createScore();
     this.health = createHealth(PLAYER);
     this.createPlayer();
-    this.enemies = spawnEnemies(this, this.level);
+    this.digging = new Digging(this, this.level);
+    this.enemies = spawnEnemies(this, this.level, (column, row) => row === this.digging.row && Boolean(graveAt(this.digging.graves, column)));
     this.life = new Life(this.player, this.health, {
       onRespawn: () => {
         this.timer = createTimer(this.timer.total);
@@ -75,13 +78,22 @@ export default class Game extends Phaser.Scene {
     }
     for (const enemy of this.enemies) enemy.step();
     if (this.life.dead) {
+      this.digging.cancel();
       this.life.step(ms);
       return;
     }
     tickHealth(this.health, ms);
     this.player.step(this.controls, dt);
     this.blink();
-    resolveCombat(this.player, this.enemies, this.score, (from) => this.life.hit(from));
+    const alive = this.enemies.filter((enemy) => enemy.alive);
+    this.digging.step(this.player, this.controls.held('dig'), ms, [this.player, ...alive]);
+    resolveCombat({
+      player: this.player,
+      enemies: this.enemies,
+      score: this.score,
+      digging: this.digging,
+      onHit: (from) => this.life.hit(from),
+    });
     this.reachCheckpoint();
     const fell = this.player.y > this.level.height + VIEW.height / 4;
     if (tickTimer(this.timer, dt) || fell) this.life.die();
@@ -133,7 +145,7 @@ export default class Game extends Phaser.Scene {
     // too small to read on a shrunken screen, and phones have no keyboard anyway
     if (this.scale.zoom < 1) return;
     this.add
-      .bitmapText(VIEW.width / 2, VIEW.height - 20, FONT, 'MOVE: A D / ARROWS   JUMP: Z / SPACE   SHOVEL: X', 8)
+      .bitmapText(VIEW.width / 2, VIEW.height - 20, FONT, 'MOVE: A D   JUMP: Z   SHOVEL: X   DIG: HOLD C', 8)
       .setOrigin(0.5, 0)
       .setTint(0xcfc9f0)
       .setScrollFactor(0)
